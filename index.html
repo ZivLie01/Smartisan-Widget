@@ -26,22 +26,6 @@
       font-display: swap;
     }
 
-    @font-face {
-      font-family: "MiSansGoogleFlex";
-      src: url("./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2") format("woff2");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "MiSansGoogleFlexFull";
-      src: url("./fonts/MiSansGoogleFlex-VF-CenteredColon-85.woff2") format("woff2");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
     /* ==========================================================================
        Smartisan OS 7.0–8.0 Design Tokens (Blue-White-Red Soft Skeuomorphic)
        Adaptive 540×250–332 canvas -> ~25% larger, crisper legibility & touch targets
@@ -84,12 +68,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    button, input, textarea, select { font-family: inherit; }
+
     html, body {
       width: 100%;
       min-height: 100dvh;
       overflow-x: hidden;
       overflow-y: auto;
-      font-family: "OPPOSerif", "OPPOSerifFull", "MiSansGoogleFlex", "MiSansGoogleFlexFull", "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-family: "OPPOSerif", "OPPOSerifFull", "OPPO Serif", "Songti SC", "Noto Serif SC", Georgia, serif;
       font-weight: var(--fw-medium);
       -webkit-font-smoothing: antialiased;
       /* Classic Smartisan OS fine vertical pinstripe canvas */
@@ -197,7 +183,7 @@
       z-index: 1;
     }
 
-    .status-pill {
+    .status-pill, .dev-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -208,9 +194,8 @@
       font-size: 11px;
       font-weight: var(--fw-semibold);
       color: var(--sm-green-text);
-      cursor: pointer;
-      transition: transform 0.12s ease;
     }
+    .status-pill { cursor: pointer; transition: transform 0.12s ease; }
     .status-pill:active { transform: scale(0.95); }
     .status-dot {
       width: 6.5px;
@@ -220,7 +205,7 @@
       box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18), 0 0 6px #10b98166;
     }
 
-    .version-pill {
+    .week-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -276,7 +261,6 @@
     }
 
     .serial-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 9.5px;
       font-weight: 600;
       color: var(--sm-graphite);
@@ -414,7 +398,7 @@
 
     #syncStamp {
       font: inherit; color: #3e6ec4; border: 0; cursor: pointer;
-      padding: 2px 3px; background: none; position: relative;
+      padding: 2px 3px; background: none; position: relative; white-space: nowrap;
     }
     #syncStamp:empty { display: none; }
     #syncStamp::after { content: ""; position: absolute; inset: -9px -6px; }
@@ -426,16 +410,12 @@
       color: var(--sm-text-secondary);
     }
 
-    .dev-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9.5px;
-      font-weight: 600;
-      color: var(--sm-graphite);
-      background: rgba(242, 245, 249, 0.92);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      border-radius: 5px;
-      padding: 1px 5.5px;
+    .dev-badge { white-space: nowrap; line-height: 1.25; }
+    .dev-badge .status-dot {
+      background: radial-gradient(circle at 40% 28%, #ccffe3, #20c68a 42%, #0b9966);
+      box-shadow: 0 0 0 2px #10b98130, 0 0 6px 1px #10b9815c;
     }
+    .dev-badge[hidden] { display: none; }
 
     /* Tier 2: Recessed Dual-Cell Live Instrument Panel (Weather + GitHub) */
     .telemetry-well {
@@ -483,15 +463,13 @@
       line-height: 1.15;
     }
 
-    .tele-sub {
-      margin-top: 2px;
-      font-size: 11px;
-      font-weight: var(--fw-semibold);
-      color: var(--sm-blue-bottom);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    #weatherCell { align-items: center; gap: 3px; }
+    #weatherCity { max-width: 100%; }
+    #weatherIcon {
+      display: block; width: 29px; height: 29px; color: #62676e;
+      filter: drop-shadow(0 1px 0 rgba(255,255,255,.8));
     }
+    .roomy #weatherIcon { width: 39px; height: 39px; }
 
     .gh-repo {
       margin-top: 2px;
@@ -523,38 +501,15 @@
       text-overflow: ellipsis;
     }
 
-    /* Tier 3: Bottom Status + Generous Beveled Tactile Keys */
-    .bottom-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .bottom-bar { display: flex; align-items: center; gap: 8px; }
+    .note-preview {
+      flex: 1; min-width: 0; padding: 3px 6px;
+      color: var(--sm-text-secondary); font-size: 12px;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     }
-
-    .ready-status {
-      padding: 4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5.5px;
-      font-size: 11px;
-      font-weight: var(--fw-medium);
-      color: var(--sm-text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    #bottomStatusText { overflow: hidden; text-overflow: ellipsis; }
-
-    .ready-dot {
-      width: 6.5px;
-      height: 6.5px;
-      border-radius: 50%;
-      background: #9da7b5;
-      box-shadow: inset 0 1px 1px #414e6344;
-      flex-shrink: 0;
-    }
+    .note-preview:empty { display: none; }
+    .note-preview:empty + .btn-group { width: 100%; }
+    .note-preview:empty + .btn-group .sm-btn { flex: 1; }
 
     .btn-group {
       display: flex;
@@ -597,10 +552,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.36);
     }
 
-    .charging .ready-dot {
-      background: radial-gradient(circle at 40% 28%, #ccffe3, #20c68a 42%, #0b9966);
-      box-shadow: 0 0 0 2px #10b98130, 0 0 7px 1px #10b98170;
-    }
     .tele-cell + .tele-cell { box-shadow: -1px 0 #ffffffb8; }
     .sm-btn { touch-action: manipulation; }
     .btn-group .sm-btn {
@@ -626,7 +577,7 @@
     .btn-group .sm-btn-primary:active { background: #4772e6; border-color: #2f54d7; }
     .btn-group .sm-btn-secondary:active { background: linear-gradient(180deg, #ebebeb, #f2f2f2); }
     .roomy .visual-well { padding: 14px 11px 11px; }
-    .roomy .status-pill, .roomy .version-pill { font-size: 13px; padding: 5px 10px; }
+    .roomy .status-pill, .roomy .week-pill, .roomy .dev-badge { font-size: 13px; padding: 5px 10px; }
     .roomy .thesis-title { font-size: 17px; white-space: normal; overflow-wrap: anywhere;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .roomy .meta-row { margin-top: 6px; }
@@ -638,23 +589,20 @@
     .roomy .milestone-days { font-size: 22px; }
     .roomy .right-col { padding-right: 7px; padding-bottom: 3px; }
     .roomy .right-title { font-size: 20px; }
-    .roomy #syncStamp { font-size: 14px; }
+    .roomy #syncStamp { font-size: 12px; }
     .roomy .date-pill, .roomy .right-meta, .roomy .tele-label, .roomy .gh-msg,
-    .roomy .gh-time, .roomy .tele-sub { font-size: 13px; }
+    .roomy .gh-time { font-size: 13px; }
     .roomy .tele-value { font-size: 29px; }
     .roomy .gh-repo { font-size: 14px; }
     .roomy .telemetry-well { padding: 12px 0; }
     .roomy .bottom-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .roomy .ready-status { font-size: 14px; gap: 9px; padding: 3px 6px; }
-    .roomy .ready-dot { height: 9px; width: 9px; }
+    .roomy .note-preview { font-size: 14px; }
     .roomy .btn-group { gap: 16px; height: var(--key-height); padding-left: 8px; }
     .roomy .btn-group .sm-btn {
       flex: 1; height: calc(var(--key-height) - 8px);
       font-size: 18px; border-radius: calc(var(--r-outer) - 20px);
     }
     .roomy .btn-group .sm-btn::after { inset: -5px -6px; }
-    #weatherSource { display: none; }
-    .roomy #weatherSource { display: block; font-size: 11px; }
     /* Dialog lives outside the transformed snapshot so controls retain phone-sized touch targets. */
     .drawer-backdrop {
       margin: auto;
@@ -716,7 +664,7 @@
               <span class="status-dot" id="statusDot"></span>
               <span id="statusText">运行正常</span>
             </button>
-            <span class="version-pill" id="versionBadge">v1.0.2</span>
+            <span class="week-pill" id="weekBadge" title="本年度的 ISO 周次"></span>
           </div>
 
           <div class="hero-block">
@@ -789,7 +737,10 @@
               <div class="date-pill" id="liveDate">--月--日 周-</div>
             </div>
             <div class="right-meta">
-              <span class="dev-badge" id="devBadge">GITHUB LIVE</span>
+              <span class="dev-badge" id="devBadge" hidden>
+                <span class="status-dot" aria-hidden="true"></span>
+                GITHUB LIVE · 已激活
+              </span>
               <button id="syncStamp" title="立即更新天气" aria-label="立即更新天气">更新天气</button>
             </div>
           </div>
@@ -799,8 +750,8 @@
             <div class="tele-cell" role="button" tabindex="0" id="weatherCell" title="点击打开天气应用">
               <div class="tele-label" id="weatherCity">定位中…</div>
               <div class="tele-value" id="weatherTemp">--°</div>
-              <div class="tele-sub" id="weatherCond">获取实时气象</div>
-              <div class="tele-label" id="weatherSource"></div>
+              <svg id="weatherIcon" viewBox="0 0 40 40" role="img" aria-label="天气更新中"
+                   fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="butt" stroke-linejoin="round"></svg>
             </div>
             <div class="tele-cell" role="button" tabindex="0" id="githubCell" title="点击刷新天气与 GitHub 动态">
               <div class="tele-label">GitHub 最新提交</div>
@@ -811,10 +762,7 @@
           </div>
 
           <div class="bottom-bar">
-            <div class="ready-status" id="bottomStatus">
-              <span class="ready-dot"></span>
-              <span id="bottomStatusText">工作区就绪</span>
-            </div>
+            <span class="note-preview" id="notePreview"></span>
             <div class="btn-group">
               <button class="sm-btn sm-btn-secondary" id="btnConfig">设置</button>
               <button class="sm-btn sm-btn-primary" id="btnNote">速记</button>
@@ -905,8 +853,8 @@
       const WMO_MAP = {
         0: '晴', 1: '晴间多云', 2: '多云', 3: '阴',
         45: '雾', 48: '冻雾',
-        51: '毛毛雨', 53: '小雨', 55: '细雨',
-        61: '小雨', 63: '中雨', 65: '大雨',
+        51: '毛毛雨', 53: '小雨', 55: '细雨', 56: '冻毛毛雨', 57: '强冻毛毛雨',
+        61: '小雨', 63: '中雨', 65: '大雨', 66: '冻雨', 67: '强冻雨',
         71: '小雪', 73: '中雪', 75: '大雪', 77: '雪粒',
         80: '阵雨', 81: '中阵雨', 82: '强阵雨',
         85: '阵雪', 86: '强阵雪',
@@ -915,7 +863,6 @@
 
       const defaultState = {
         statusIdx: 0,
-        version: 'v1.0.2',
         thesisTitle: '毕业设计 · 核心架构',
         serialTag: 'THESIS-2026',
         progress: 68,
@@ -932,7 +879,6 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         state = Object.assign(state, saved);
-        state.version = defaultState.version;
         cache = Object.assign(cache, JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'));
       } catch (e) {}
 
@@ -952,6 +898,14 @@
         return Math.floor(diffSec / 86400) + ' 天前';
       }
 
+      // ISO weeks begin on Monday and belong to the year containing Thursday.
+      function weekNumber(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+        const start = Date.UTC(d.getUTCFullYear(), 0, 1);
+        return Math.floor((d - start) / 604800000) + 1;
+      }
+
       function renderStatic() {
         const st = STATUS_CYCLE[state.statusIdx % STATUS_CYCLE.length];
         const pill = document.getElementById('statusPill');
@@ -961,7 +915,6 @@
         document.getElementById('statusDot').style.background = st.dot;
         document.getElementById('statusText').textContent = st.text;
 
-        document.getElementById('versionBadge').textContent = state.version;
         document.getElementById('thesisTitle').textContent = state.thesisTitle;
         document.getElementById('serialTag').textContent = state.serialTag;
         document.getElementById('progressLabel').textContent = '进度 ' + state.progress + '%';
@@ -970,6 +923,7 @@
         document.getElementById('rightTitle').textContent = state.githubUser + ' · Dev';
 
         const now = new Date();
+        document.getElementById('weekBadge').textContent = '第 ' + weekNumber(now) + ' 周';
         const target = new Date(state.targetDate + 'T00:00:00');
         const diffDays = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
         document.getElementById('countdownDays').textContent = isNaN(diffDays) ? '--' : diffDays;
@@ -977,11 +931,8 @@
         const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         document.getElementById('liveDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
 
-        if (state.quickNote && state.quickNote.trim()) {
-          document.getElementById('bottomStatusText').textContent = state.quickNote.trim();
-        }
+        document.getElementById('notePreview').textContent = state.quickNote.trim();
       }
-
 
       function renderGitHub(g) {
         if (!g) return;
@@ -992,28 +943,67 @@
 
       // The weather app opens via Android; it does not expose the selected city.
       const placeKey = place => place ? place.lat + ',' + place.lon : 'auto';
-      const weatherSource = document.getElementById('weatherSource');
       const weatherCity = document.getElementById('weatherCity');
-      const weatherCond = document.getElementById('weatherCond');
+      const weatherIcon = document.getElementById('weatherIcon');
       const weatherTemp = document.getElementById('weatherTemp');
       const syncStamp = document.getElementById('syncStamp');
       let weatherRequest = 0;
+
+      // Draw with the open cloud, solid drops and straight rays of the classic forecast icons.
+      function weatherSymbol(code, night) {
+        const path = d => '<path d="' + d + '"/>';
+        const solid = d => '<path fill="currentColor" stroke="none" d="' + d + '"/>';
+        const moon = path('M27 6a14 14 0 1 0 7 22A17 17 0 0 1 27 6Z');
+        const sun = '<circle cx="20" cy="20" r="8"/>' +
+          path('M20 2v5m0 26v5M2 20h5m26 0h5M7 7l4 4m18 18 4 4M7 33l4-4m18-18 4-4');
+        const cloud = path('M14 26a10.5 10.5 0 1 1 10-16A8 8 0 1 1 27 26');
+        const closed = path('M14 26a10.5 10.5 0 1 1 10-16A8 8 0 1 1 27 26Z');
+        const partly = night
+          ? path('M21 10a10 10 0 0 1 7-6 10 10 0 0 0 8 10 10 10 0 0 1-2 6')
+          : path('M18 11a8 8 0 0 1 13 6M24 2v4m10 1-3 3m3 7h5M12 6l3 3');
+        const drop = (x,y,size) => '<g transform="translate(' + x + ' ' + y + ') scale(' + size + ')">' +
+          solid('M0 -6Q-4 -1 -4 1a4 4 0 0 0 8 0Q4 -1 0 -6Z') + '</g>';
+        const rain = drop(15,27,.68) + drop(25,27,.68) + drop(20,34,.68);
+        const group = (y,shape) => '<g transform="translate(0 ' + y + ')">' + shape + '</g>';
+        if (code === 0) return night ? moon : sun;
+        if (code === 1 || code === 2) return partly + group(7,closed);
+        if (code === 3) return group(4,closed);
+        if ([45,48].includes(code)) return path('M5 17a10 10 0 0 1 19-5 9 9 0 0 1 11 5M4 22h32M4 28h32M4 34h32');
+        if ([51,53,55,61].includes(code)) return cloud + drop(20,29,1);
+        const open = path('M10 25a10.5 10.5 0 1 1 14-15 8 8 0 0 1 7 15');
+        if ([56,57,66,67].includes(code)) return open + path('M15 21v9m5-6v10m5-13v9');
+        if (code === 63) return open + rain;
+        if (code === 65 || code === 82) return open + path('M14 20v6m0 3v6m6-13v7m0 3v5m6-17v6m0 3v6');
+        if ([71,77,85].includes(code)) return cloud + path('M20 23v14m-6-10 12 6m-12 0 12-6');
+        if ([73,75,86].includes(code)) return open + solid('M12 23h4v4h-4zM24 23h4v4h-4zM18 27h4v4h-4zM12 32h4v4h-4zM24 32h4v4h-4z');
+        if (code === 80 || code === 81) return partly + group(6,open) + drop(20,32,.9);
+        if (code >= 95 && code <= 99) {
+          const hail = code === 95 ? '' : solid('M9 31h4v4H9zM27 31h4v4h-4z');
+          return open + solid('M19 19h7l-6 8h5L14 39l4-10h-5z') + hail;
+        }
+        return path('M11 20h3m5 0h3m5 0h3');
+      }
+
+      function showWeatherIcon(code, night, description) {
+        weatherIcon.innerHTML = weatherSymbol(code, night);
+        weatherIcon.setAttribute('aria-label', description);
+        document.getElementById('weatherCell').title = description + ' · 点击打开天气应用';
+      }
 
       function renderWeather(w, stale = false) {
         if (!w) {
           weatherCity.textContent = state.weatherPlace?.name || '自动定位';
           weatherTemp.textContent = '--°';
-          weatherCond.textContent = stale ? '天气暂不可用' : '更新中…';
-          weatherSource.textContent = '';
-          syncStamp.textContent = stale ? '点此重试' : '天气更新中…';
+          showWeatherIcon(null, false, stale ? '天气暂不可用' : '更新中');
+          syncStamp.textContent = stale ? '点此重试' : '更新中…';
           return;
         }
         weatherCity.textContent = w.city;
         weatherTemp.textContent = Math.round(w.temp) + '°';
-        weatherCond.textContent = w.cond;
-        weatherSource.textContent = w.source;
-        syncStamp.textContent = stale ? '缓存 · 点此重试' : '';
-        if (!stale && w.source === 'IP 估算' && !cardEl.classList.contains('roomy')) {
+        const code = w.code ?? Number(Object.keys(WMO_MAP).find(k => WMO_MAP[k] === w.cond));
+        showWeatherIcon(code, w.night, w.cond);
+        syncStamp.textContent = stale ? '缓存 · 重试' : '';
+        if (!stale && w.source === 'IP 估算') {
           syncStamp.textContent = w.source;
         }
       }
@@ -1066,13 +1056,14 @@
           const coords = new URLSearchParams({ latitude:place.lat, longitude:place.lon }).toString();
           const [city, data] = await Promise.all([
             place.name || reverseCity(coords),
-            json('https://api.open-meteo.com/v1/forecast?' + coords + '&current=temperature_2m,weather_code&timezone=auto')
+            json('https://api.open-meteo.com/v1/forecast?' + coords + '&current=temperature_2m,weather_code,is_day&timezone=auto')
           ]);
           if (request !== weatherRequest) return;
           const cur = data.current;
           if (!Number.isFinite(cur?.temperature_2m)) throw new Error('Missing temperature');
           const w = {
             key, source:place.source, city:city || place.fallback || place.source, temp:cur.temperature_2m,
+            code:cur.weather_code, night:cur.is_day === 0,
             cond:WMO_MAP[cur.weather_code] || '天气未知', ts:Date.now()
           };
           cache.weather = w;
@@ -1205,38 +1196,6 @@
         }
       }
 
-      /* 3. Authentic Battery: prefer Android Native BatteryManager bridge over WebView getBattery() */
-      let batteryWatcher;
-      function showBattery(level, charging) {
-        document.getElementById('bottomStatus').classList.toggle('charging', Boolean(charging));
-        if (!state.quickNote?.trim()) {
-          document.getElementById('bottomStatusText').textContent =
-            (charging ? '充电中 ' : '电量 ') + Math.round(level) + '% · 就绪';
-        }
-      }
-      function loadBattery() {
-        if (window.SmartisanWidget && typeof window.SmartisanWidget.getBatteryJson === 'function') {
-          try {
-            const b = JSON.parse(window.SmartisanWidget.getBatteryJson());
-            if (b && typeof b.level === 'number' && b.level >= 0) {
-              showBattery(b.level, b.charging);
-              return;
-            }
-          } catch (e) {}
-        }
-        if (navigator.getBattery) {
-          if (batteryWatcher) return batteryWatcher();
-          navigator.getBattery().then((bat) => {
-            if (batteryWatcher) return;
-            const apply = () => showBattery(bat.level * 100, bat.charging);
-            batteryWatcher = apply;
-            apply();
-            bat.addEventListener('levelchange', apply);
-            bat.addEventListener('chargingchange', apply);
-          }).catch(() => {});
-        }
-      }
-
       /* Drawer UI */
       const drawer = document.getElementById('configDrawer');
       const drawerTitle = document.getElementById('drawerTitle');
@@ -1291,7 +1250,7 @@
         drawerTitle.textContent = '闪念速记';
         drawerFields.innerHTML = `
           <div class="field full">
-            <label for="fNote">留空则自动显示真实手机电量</label>
+            <label for="fNote">留空可清除速记</label>
             <textarea id="fNote" rows="3" placeholder="记下此刻的想法或下一步开发任务..."></textarea>
           </div>
         `;
@@ -1374,10 +1333,6 @@
           }
         } else if (currentMode === 'note') {
           state.quickNote = document.getElementById('fNote').value.trim();
-          if (!state.quickNote) {
-            document.getElementById('bottomStatusText').textContent = '工作区就绪';
-            loadBattery();
-          }
         }
         saveState();
         renderStatic();
@@ -1398,9 +1353,10 @@
         }
       }
 
+      // Marks the widget's active session, independent of the device's charge level.
+      document.getElementById('devBadge').hidden = false;
       const ghPromise = loadGitHub();
       const weatherPromise = loadWeather();
-      loadBattery();
 
       if (isWidgetMode) {
         Promise.race([
@@ -1411,10 +1367,10 @@
 
       // Auto-refresh intervals
       if (!isWidgetMode) {
-        setInterval(() => { renderStatic(); loadBattery(); }, 30000);
+        setInterval(renderStatic, 30000);
         setInterval(() => { loadWeather(); loadGitHub(); }, 15 * 60 * 1000);
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) { renderStatic(); loadBattery(); loadWeather(); }
+          if (!document.hidden) { renderStatic(); loadWeather(); }
         });
       }
     })();
