@@ -44,11 +44,12 @@
 
     /* ==========================================================================
        Smartisan OS 7.0–8.0 Design Tokens (Blue-White-Red Soft Skeuomorphic)
+       Canonical 540×250 canvas -> ~25% larger, crisper legibility & touch targets
        ========================================================================== */
     :root {
-      --sm-bg-canvas: #F5F7FA;
+      --sm-bg-canvas: #F3F4F7;
       --sm-bg-card: #FFFFFF;
-      --sm-bg-well: #F3F5F8;
+      --sm-bg-well: #F2F4F8;
       --sm-blue-top: #5284DA;
       --sm-blue-bottom: #3E6EC4;
       --sm-blue-border: #3560AE;
@@ -56,21 +57,21 @@
       --sm-red-bottom: #CC2E20;
       --sm-red-accent: #D93829;
       --sm-text-primary: #1D2129;
-      --sm-text-secondary: #6B7280;
+      --sm-text-secondary: #68707E;
       --sm-graphite: #3A3D42;
-      --sm-border-hairline: rgba(15, 23, 42, 0.08);
-      --sm-highlight-inner: rgba(255, 255, 255, 0.9);
+      --sm-border-hairline: rgba(15, 23, 42, 0.09);
+      --sm-highlight-inner: rgba(255, 255, 255, 0.96);
       --sm-green-bg: #ECFDF5;
       --sm-green-dot: #10B981;
       --sm-green-text: #065F46;
 
-      /* Concentric Corner Geometry + Launcher Safe Area */
-      --r-outer: 28px;
-      --pad-outer-y: 16px;
-      --pad-outer-x: 22px;
-      --r-well: 14px;
-      --r-sub: 10px;
-      /* OPPO Serif Optical Weight Tokens (fvar: Regular=330, Medium=380, Demibold=450, Semibold=520, Bold=630, Heavy=700) */
+      /* Plump Launcher-Matched Concentric Corner Geometry: Outer(36) - Padding(12) = Inner(24) */
+      --r-outer: 36px;
+      --pad-outer: 12px;
+      --r-well: 24px;
+      --r-sub: 14px;
+
+      /* OPPO Serif Optical Weight Tokens (Regular=330, Medium=380, Demibold=450, Semibold=520, Bold=630) */
       --fw-medium: 420;
       --fw-semibold: 520;
       --fw-bold: 630;
@@ -91,11 +92,15 @@
       font-family: "OPPOSerif", "OPPOSerifFull", "MiSansGoogleFlex", "MiSansGoogleFlexFull", "Songti SC", "Noto Serif SC", Georgia, serif;
       font-weight: var(--fw-medium);
       -webkit-font-smoothing: antialiased;
+      /* Classic Smartisan OS fine vertical pinstripe canvas */
       background-color: var(--sm-bg-canvas);
-      background-image:
-        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #F5F6F8 0px,
+        #F5F6F8 2px,
+        #ECEEF2 2px,
+        #ECEEF2 4px
+      );
       display: flex;
       align-items: center;
       justify-content: center;
@@ -105,90 +110,85 @@
 
     .widget-stage {
       width: 100%;
-      max-width: 704px;
-      padding: 10px;
+      max-width: 580px;
+      padding: 16px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
     }
 
-    /* Proportional scaler matching actual home screen 4×2 widget ratio (684 / 312 ≈ 2.192) */
+    /* Proportional scaler matching 4×2 launcher grid (540 / 250 = 2.16) */
     .widget-scaler {
       position: relative;
       width: 100%;
-      aspect-ratio: 684 / 312;
+      aspect-ratio: 540 / 250;
     }
 
-    /* Mobile / Touch WebView (e.g. AnyWidget cropper): top-aligned to match crop box */
-    @media (pointer: coarse), (max-width: 719px) {
-      html, body {
-        align-items: flex-start;
-        background-color: #FFFFFF;
-        background-image: none;
-      }
-
+    /* Mobile / Touch preview (inside WidgetViewerActivity or phone browser) */
+    @media (pointer: coarse), (max-width: 600px) {
       .widget-stage {
         max-width: none;
-        padding: 0.85vw 1.7% 65dvh;
-      }
-
-      .sm-widget-card {
-        border-color: transparent;
-        box-shadow: none;
+        padding: 16px 12px;
       }
     }
 
-    /* Tier 0: Ceramic White Main Chassis (Canonical 684×312 design canvas) */
+    /* Tier 0: Ceramic White Main Chassis with Classic Smartisan Subtle White Pinstripes */
     .sm-widget-card {
       position: absolute;
       top: 0;
       left: 0;
-      width: 684px;
-      height: 312px;
+      width: 540px;
+      height: 250px;
       transform-origin: top left;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFD 100%);
+      background-color: #FFFFFF;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.92) 0px,
+          rgba(255, 255, 255, 0.92) 2.5px,
+          rgba(235, 239, 246, 0.48) 2.5px,
+          rgba(235, 239, 246, 0.48) 5px
+        ),
+        linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
       border: 1px solid var(--sm-border-hairline);
       border-radius: var(--r-outer);
-      padding: var(--pad-outer-y) var(--pad-outer-x);
+      padding: var(--pad-outer);
       box-shadow:
-        0 2px 6px rgba(15, 23, 42, 0.04),
-        0 10px 24px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 var(--sm-highlight-inner);
+        0 2px 6px rgba(15, 23, 42, 0.05),
+        0 10px 22px rgba(15, 23, 42, 0.06),
+        inset 0 1.5px 0 var(--sm-highlight-inner);
       display: grid;
-      grid-template-columns: 45.5% 1fr;
-      gap: 14px;
+      grid-template-columns: 46% 1fr;
+      gap: 12px;
       overflow: hidden;
     }
 
     /* ==========================================================================
-       LEFT HALF: Recessed Optical Visual Well
+       LEFT HALF: Recessed Optical Visual Well (24px concentric corner)
        ========================================================================== */
     .visual-well {
       position: relative;
-      background: linear-gradient(180deg, #EEF2F7 0%, #F7F9FC 100%);
-      border: 1px solid rgba(15, 23, 42, 0.07);
+      background-color: #F2F5F9;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.42) 0px,
+          rgba(255, 255, 255, 0.42) 2.5px,
+          rgba(226, 232, 242, 0.36) 2.5px,
+          rgba(226, 232, 242, 0.36) 5px
+        ),
+        linear-gradient(180deg, #EDF1F7 0%, #F7F9FC 100%);
+      border: 1px solid rgba(15, 23, 42, 0.075);
       border-radius: var(--r-well);
-      padding: 12px 13px;
+      padding: 10px 11px;
       box-shadow:
-        inset 0 1.5px 3px rgba(15, 23, 42, 0.05),
-        0 1px 0 rgba(255, 255, 255, 0.85);
+        inset 0 1.5px 3px rgba(15, 23, 42, 0.055),
+        0 1px 0 rgba(255, 255, 255, 0.9);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       min-width: 0;
     }
-
-    .vf-tick {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      pointer-events: none;
-      opacity: 0.22;
-    }
-    .vf-tl { top: 6px; left: 6px; border-top: 1.5px solid #3A3D42; border-left: 1.5px solid #3A3D42; }
-    .vf-tr { top: 6px; right: 6px; border-top: 1.5px solid #3A3D42; border-right: 1.5px solid #3A3D42; }
-    .vf-bl { bottom: 6px; left: 6px; border-bottom: 1.5px solid #3A3D42; border-left: 1.5px solid #3A3D42; }
-    .vf-br { bottom: 6px; right: 6px; border-bottom: 1.5px solid #3A3D42; border-right: 1.5px solid #3A3D42; }
 
     .well-top {
       display: flex;
@@ -200,21 +200,21 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 10px 3px 8px;
+      gap: 5px;
+      padding: 3px 9px 3px 7px;
       border-radius: 999px;
       background: var(--sm-green-bg);
-      border: 1px solid rgba(16, 185, 129, 0.22);
-      font-size: 11.5px;
-      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      font-size: 11px;
+      font-weight: var(--fw-semibold);
       color: var(--sm-green-text);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.12s ease;
     }
-    .status-pill:active { transform: scale(0.96); }
+    .status-pill:active { transform: scale(0.95); }
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: var(--sm-green-dot);
       box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
@@ -224,34 +224,33 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 3px 10px;
+      padding: 2.5px 8.5px;
       border-radius: 999px;
       background: linear-gradient(180deg, var(--sm-red-top) 0%, var(--sm-red-bottom) 100%);
       border: 1px solid #B8281B;
       box-shadow:
-        0 1px 2px rgba(217, 56, 41, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        0 1px 2px rgba(217, 56, 41, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
       color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
+      font-size: 10.5px;
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0.2px;
     }
 
     .hero-block {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin: 2px 0;
+      gap: 8px;
     }
 
     .icon-frame {
-      width: 50px;
-      height: 50px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.10));
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.11));
     }
 
     .hero-text {
@@ -260,7 +259,7 @@
     }
 
     .thesis-title {
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
       letter-spacing: -0.1px;
@@ -272,26 +271,25 @@
     .meta-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
+      gap: 5px;
+      margin-top: 3px;
     }
 
     .serial-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--sm-graphite);
       background: #FFFFFF;
       border: 1px solid rgba(15, 23, 42, 0.10);
       border-radius: 5px;
-      padding: 1px 6px;
-      box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+      padding: 1px 5px;
       white-space: nowrap;
     }
 
     .progress-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       color: var(--sm-blue-bottom);
       cursor: pointer;
       white-space: nowrap;
@@ -299,11 +297,11 @@
 
     .prog-track {
       width: 100%;
-      height: 8px;
+      height: 7px;
       border-radius: 999px;
-      background: #E2E7F0;
+      background: #E0E6F0;
       border: 1px solid rgba(15, 23, 42, 0.06);
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.09);
       overflow: hidden;
       cursor: pointer;
     }
@@ -317,26 +315,27 @@
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Bottom-Left Milestone Card -> Taps open Calendar app! */
     .milestone-card {
       position: relative;
       background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-      border: 1px solid rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.085);
       border-radius: var(--r-sub);
-      padding: 8px 10px 8px 15px;
+      padding: 7px 10px 7px 14px;
       box-shadow:
-        0 2px 5px rgba(15, 23, 42, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        0 2px 5px rgba(15, 23, 42, 0.045),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.12s ease;
     }
-    .milestone-card:active { transform: scale(0.985); }
+    .milestone-card:active { transform: scale(0.975); }
 
     .milestone-card::before {
       content: "";
       position: absolute;
-      left: 6px;
-      top: 8px;
-      bottom: 8px;
+      left: 5.5px;
+      top: 7px;
+      bottom: 7px;
       width: 3.5px;
       border-radius: 999px;
       background: linear-gradient(180deg, var(--sm-red-top) 0%, var(--sm-red-bottom) 100%);
@@ -346,13 +345,19 @@
       font-size: 10.5px;
       font-weight: var(--fw-medium);
       color: var(--sm-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .milestone-main {
-      margin-top: 2px;
+      margin-top: 1.5px;
       font-size: 13px;
       font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .milestone-days {
@@ -361,13 +366,13 @@
     }
 
     /* ==========================================================================
-       RIGHT HALF: GitHub Header, Dual Live Telemetry & Tactile Keys
+       RIGHT HALF: Header, Dual Live Telemetry (Weather Tap -> Weather App) & Big Tactile Keys
        ========================================================================== */
     .right-col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2px 6px 4px 0;
+      padding: 4px 4px 4px 0;
       min-width: 0;
     }
 
@@ -380,13 +385,12 @@
     .right-title-row {
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      gap: 10px;
-      padding-right: 48px;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .right-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
       letter-spacing: -0.2px;
@@ -395,61 +399,64 @@
       text-overflow: ellipsis;
     }
 
-    .live-clock {
-      font-size: 13px;
-      font-weight: var(--fw-bold);
+    .date-pill {
+      font-size: 11px;
+      font-weight: var(--fw-semibold);
       color: var(--sm-graphite);
       font-variant-numeric: tabular-nums;
-      background: var(--sm-bg-well);
-      border: 1px solid rgba(15, 23, 42, 0.07);
-      border-radius: 6px;
-      padding: 2px 7px;
+      background: rgba(242, 245, 249, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 7px;
+      padding: 2.5px 7.5px;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .right-meta {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 11px;
+      gap: 6px;
+      font-size: 10.5px;
       color: var(--sm-text-secondary);
     }
 
     .dev-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--sm-graphite);
-      background: var(--sm-bg-well);
+      background: rgba(242, 245, 249, 0.92);
       border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 5px;
-      padding: 1px 6px;
+      padding: 1px 5.5px;
     }
 
     /* Tier 2: Recessed Dual-Cell Live Instrument Panel (Weather + GitHub) */
     .telemetry-well {
       display: grid;
-      grid-template-columns: 44% 56%;
-      background: linear-gradient(180deg, #F1F4F8 0%, #F8FAFC 100%);
-      border: 1px solid rgba(15, 23, 42, 0.07);
-      border-radius: var(--r-well);
-      padding: 10px 0;
+      grid-template-columns: 43% 57%;
+      background: linear-gradient(180deg, #F0F3F8 0%, #F9FBFE 100%);
+      border: 1px solid rgba(15, 23, 42, 0.075);
+      border-radius: 16px;
+      padding: 9px 0;
       box-shadow:
-        inset 0 1.5px 3px rgba(15, 23, 42, 0.045),
-        0 1px 0 rgba(255, 255, 255, 0.9);
-      cursor: pointer;
+        inset 0 1.5px 3px rgba(15, 23, 42, 0.05),
+        0 1px 0 rgba(255, 255, 255, 0.92);
     }
 
     .tele-cell {
-      padding: 0 12px;
+      padding: 0 11px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-width: 0;
+      cursor: pointer;
+      transition: opacity 0.12s ease;
     }
+    .tele-cell:active { opacity: 0.72; }
 
     .tele-cell + .tele-cell {
-      border-left: 1px solid rgba(15, 23, 42, 0.08);
+      border-left: 1px solid rgba(15, 23, 42, 0.085);
     }
 
     .tele-label {
@@ -462,8 +469,8 @@
     }
 
     .tele-value {
-      margin-top: 2px;
-      font-size: 21px;
+      margin-top: 1px;
+      font-size: 22px;
       font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
       font-variant-numeric: tabular-nums;
@@ -471,7 +478,7 @@
     }
 
     .tele-sub {
-      margin-top: 4px;
+      margin-top: 2px;
       font-size: 11px;
       font-weight: var(--fw-semibold);
       color: var(--sm-blue-bottom);
@@ -481,8 +488,8 @@
     }
 
     .gh-repo {
-      margin-top: 3px;
-      font-size: 13.5px;
+      margin-top: 2px;
+      font-size: 13px;
       font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
       white-space: nowrap;
@@ -491,8 +498,8 @@
     }
 
     .gh-msg {
-      margin-top: 3px;
-      font-size: 11px;
+      margin-top: 2px;
+      font-size: 10.5px;
       font-weight: var(--fw-medium);
       color: var(--sm-text-secondary);
       white-space: nowrap;
@@ -510,7 +517,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Tier 3: Bottom Status + Dual Beveled Tactile Keys */
+    /* Tier 3: Bottom Status + Generous Beveled Tactile Keys */
     .bottom-bar {
       display: flex;
       align-items: center;
@@ -521,9 +528,9 @@
     .ready-status {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5.5px;
       font-size: 11px;
-      font-weight: 500;
+      font-weight: var(--fw-medium);
       color: var(--sm-text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -532,8 +539,8 @@
     }
 
     .ready-dot {
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: var(--sm-green-dot);
       flex-shrink: 0;
@@ -547,27 +554,28 @@
     }
 
     .sm-btn {
-      height: 34px;
-      padding: 0 14px;
-      border-radius: 8px;
-      font-size: 12.5px;
+      height: 38px;
+      min-width: 62px;
+      padding: 0 15px;
+      border-radius: 11px;
+      font-size: 13px;
       font-weight: var(--fw-semibold);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
       font-family: inherit;
     }
-    .sm-btn:active { transform: translateY(1px) scale(0.98); }
+    .sm-btn:active { transform: translateY(1px) scale(0.97); }
 
     .sm-btn-secondary {
-      background: linear-gradient(180deg, #FFFFFF 0%, #EFF2F6 100%);
+      background: linear-gradient(180deg, #FFFFFF 0%, #EEF1F6 100%);
       border: 1px solid rgba(15, 23, 42, 0.14);
       color: var(--sm-text-primary);
       box-shadow:
-        0 1px 2px rgba(15, 23, 42, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        0 1.5px 2.5px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
     }
 
     .sm-btn-primary {
@@ -575,19 +583,19 @@
       border: 1px solid var(--sm-blue-border);
       color: #FFFFFF;
       box-shadow:
-        0 2px 4px rgba(59, 107, 192, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        0 2px 5px rgba(59, 107, 192, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
     }
 
     /* Drawer */
     .drawer-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(245, 247, 250, 0.95);
+      background: rgba(246, 248, 251, 0.97);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-radius: var(--r-outer);
-      padding: 15px 18px;
+      padding: 14px 16px;
       display: none;
       flex-direction: column;
       justify-content: space-between;
@@ -602,24 +610,24 @@
     }
     .drawer-title {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
     }
     .drawer-close {
       border: none;
       background: #E5E9F0;
       color: var(--sm-graphite);
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      font-size: 14px;
+      font-size: 15px;
       cursor: pointer;
     }
     .drawer-body {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin: 8px 0;
+      gap: 8px;
+      margin: 6px 0;
     }
     .field {
       display: flex;
@@ -629,14 +637,14 @@
     .field.full { grid-column: 1 / -1; }
     .field label {
       font-size: 10.5px;
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       color: var(--sm-text-secondary);
     }
     .field input, .field textarea {
       width: 100%;
       padding: 5px 8px;
       border-radius: 7px;
-      border: 1px solid rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(15, 23, 42, 0.13);
       background: #FFFFFF;
       font-size: 12px;
       color: var(--sm-text-primary);
@@ -668,144 +676,142 @@
 <body>
   <div class="widget-stage">
     <div class="widget-scaler" id="widgetScaler">
-    <div class="sm-widget-card" id="widgetCard">
-      <!-- ==================== LEFT HALF: VISUAL WELL ==================== -->
-      <section class="visual-well">
-        <span class="vf-tick vf-tl"></span>
-        <span class="vf-tick vf-tr"></span>
-        <span class="vf-tick vf-bl"></span>
-        <span class="vf-tick vf-br"></span>
-
-        <div class="well-top">
-          <button class="status-pill" id="statusPill" title="点击切换状态">
-            <span class="status-dot" id="statusDot"></span>
-            <span id="statusText">运行正常</span>
-          </button>
-          <span class="version-pill" id="versionBadge">v1.0</span>
-        </div>
-
-        <div class="hero-block">
-          <div class="icon-frame" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="50" height="50" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="ceramicBody" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="100%" stop-color="#E6EBF1" />
-                </linearGradient>
-                <linearGradient id="glassScreen" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#2A3950" />
-                  <stop offset="55%" stop-color="#1A2538" />
-                  <stop offset="100%" stop-color="#223352" />
-                </linearGradient>
-                <linearGradient id="graphiteKey" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#555A63" />
-                  <stop offset="100%" stop-color="#3A3D42" />
-                </linearGradient>
-                <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
-                  <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.02" />
-                  <stop offset="100%" stop-color="#7BA7F7" stop-opacity="0.12" />
-                </linearGradient>
-              </defs>
-              <rect x="6" y="4" width="52" height="56" rx="11" fill="url(#ceramicBody)" stroke="#D4DBE4" stroke-width="1" />
-              <path d="M16 5.2 H48" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.95" />
-              <rect x="13" y="11" width="38" height="16" rx="4" fill="url(#glassScreen)" />
-              <path d="M15 11.5 H42 L26 26.5 H15 A2.5 2.5 0 0 1 13.5 24 V13 A2 2 0 0 1 15 11.5 Z" fill="url(#glassSheen)" />
-              <path d="M18 20.5 L21 17.5 L24 21.5 L27 16.5 L30 19.5" fill="none" stroke="#80B3FF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-              <rect x="35" y="18" width="11" height="2" rx="1" fill="#A5C8FF" opacity="0.8" />
-              <circle cx="21" cy="36" r="6.5" fill="#DCE2EA" />
-              <circle cx="21" cy="36" r="5.2" fill="url(#graphiteKey)" />
-              <line x1="21" y1="32.2" x2="21" y2="34.6" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
-              <circle cx="44" cy="36" r="3.4" fill="#D93829" opacity="0.2" />
-              <circle cx="44" cy="36" r="2.1" fill="#D93829" />
-              <rect x="13" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
-              <rect x="23" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
-              <rect x="33" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
-              <rect x="43" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
-            </svg>
+      <div class="sm-widget-card" id="widgetCard">
+        <!-- ==================== LEFT HALF: VISUAL WELL ==================== -->
+        <section class="visual-well">
+          <div class="well-top">
+            <button class="status-pill" id="statusPill" title="点击切换状态">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText">运行正常</span>
+            </button>
+            <span class="version-pill" id="versionBadge">v1.0.2</span>
           </div>
 
-          <div class="hero-text">
-            <div class="thesis-title" id="thesisTitle">毕业设计 · 核心架构</div>
-            <div class="meta-row">
-              <span class="serial-tag" id="serialTag">THESIS-2026</span>
-              <span class="progress-label" id="progressLabel">进度 68%</span>
+          <div class="hero-block">
+            <div class="icon-frame" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="ceramicBody" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="100%" stop-color="#E6EBF1" />
+                  </linearGradient>
+                  <linearGradient id="glassScreen" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2A3950" />
+                    <stop offset="55%" stop-color="#1A2538" />
+                    <stop offset="100%" stop-color="#223352" />
+                  </linearGradient>
+                  <linearGradient id="graphiteKey" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#555A63" />
+                    <stop offset="100%" stop-color="#3A3D42" />
+                  </linearGradient>
+                  <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+                    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.02" />
+                    <stop offset="100%" stop-color="#7BA7F7" stop-opacity="0.12" />
+                  </linearGradient>
+                </defs>
+                <rect x="6" y="4" width="52" height="56" rx="11" fill="url(#ceramicBody)" stroke="#D4DBE4" stroke-width="1" />
+                <path d="M16 5.2 H48" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.95" />
+                <rect x="13" y="11" width="38" height="16" rx="4" fill="url(#glassScreen)" />
+                <path d="M15 11.5 H42 L26 26.5 H15 A2.5 2.5 0 0 1 13.5 24 V13 A2 2 0 0 1 15 11.5 Z" fill="url(#glassSheen)" />
+                <path d="M18 20.5 L21 17.5 L24 21.5 L27 16.5 L30 19.5" fill="none" stroke="#80B3FF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="35" y="18" width="11" height="2" rx="1" fill="#A5C8FF" opacity="0.8" />
+                <circle cx="21" cy="36" r="6.5" fill="#DCE2EA" />
+                <circle cx="21" cy="36" r="5.2" fill="url(#graphiteKey)" />
+                <line x1="21" y1="32.2" x2="21" y2="34.6" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+                <circle cx="44" cy="36" r="3.4" fill="#D93829" opacity="0.2" />
+                <circle cx="44" cy="36" r="2.1" fill="#D93829" />
+                <rect x="13" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
+                <rect x="23" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
+                <rect x="33" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
+                <rect x="43" y="46" width="8" height="8" rx="2.2" fill="url(#graphiteKey)" />
+              </svg>
+            </div>
+
+            <div class="hero-text">
+              <div class="thesis-title" id="thesisTitle">毕业设计 · 核心架构</div>
+              <div class="meta-row">
+                <span class="serial-tag" id="serialTag">THESIS-2026</span>
+                <span class="progress-label" id="progressLabel">进度 68%</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="prog-track" id="progTrack" title="点击修改进度">
-          <div class="prog-fill" id="progFill"></div>
-        </div>
+          <div class="prog-track" id="progTrack" title="点击修改进度">
+            <div class="prog-fill" id="progFill"></div>
+          </div>
 
-        <div class="milestone-card" id="milestoneCard" title="点击修改目标节点">
-          <div class="milestone-sub" id="milestoneSub">下一里程碑 · 答辩截止</div>
-          <div class="milestone-main">
-            距离节点还有 <span class="milestone-days" id="countdownDays">--</span> 天
+          <div class="milestone-card" id="milestoneCard" title="点击打开日历应用">
+            <div class="milestone-sub" id="milestoneSub">下一里程碑 · 答辩截止</div>
+            <div class="milestone-main">
+              距离节点还有 <span class="milestone-days" id="countdownDays">--</span> 天
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ==================== RIGHT HALF: WEATHER & GITHUB LIVE ==================== -->
-      <section class="right-col">
-        <div class="right-header-group">
-          <div class="right-title-row">
-            <div class="right-title" id="rightTitle">ZivLie01 · Dev</div>
-            <div class="live-clock" id="liveClock">--:--</div>
+        <!-- ==================== RIGHT HALF: WEATHER & GITHUB LIVE ==================== -->
+        <section class="right-col">
+          <div class="right-header-group">
+            <div class="right-title-row">
+              <div class="right-title" id="rightTitle">ZivLie01 · Dev</div>
+              <div class="date-pill" id="liveDate">--月--日 周-</div>
+            </div>
+            <div class="right-meta">
+              <span class="dev-badge" id="devBadge">GITHUB LIVE</span>
+              <span id="syncStamp">实时同步</span>
+            </div>
           </div>
-          <div class="right-meta">
-            <span class="dev-badge" id="devBadge">GITHUB LIVE</span>
-            <span id="liveDate">--月--日 周-</span>
-          </div>
-        </div>
 
-        <!-- Dual Live Telemetry Panel: Click to force refresh -->
-        <div class="telemetry-well" id="telemetryWell" title="点击刷新天气与 GitHub 动态">
-          <div class="tele-cell">
-            <div class="tele-label" id="weatherCity">定位中…</div>
-            <div class="tele-value" id="weatherTemp">--°</div>
-            <div class="tele-sub" id="weatherCond">获取实时气象</div>
+          <!-- Dual Live Telemetry Panel: Weather taps open Weather app; GitHub taps refresh -->
+          <div class="telemetry-well" id="telemetryWell">
+            <div class="tele-cell" id="weatherCell" title="点击打开天气应用">
+              <div class="tele-label" id="weatherCity">定位中…</div>
+              <div class="tele-value" id="weatherTemp">--°</div>
+              <div class="tele-sub" id="weatherCond">获取实时气象</div>
+            </div>
+            <div class="tele-cell" id="githubCell" title="点击刷新天气与 GitHub 动态">
+              <div class="tele-label">GitHub 最新提交</div>
+              <div class="gh-repo" id="ghRepo">ZivLie01</div>
+              <div class="gh-msg" id="ghMsg">正在同步动态…</div>
+              <div class="gh-time" id="ghTime">--</div>
+            </div>
           </div>
-          <div class="tele-cell">
-            <div class="tele-label">GitHub 最新提交</div>
-            <div class="gh-repo" id="ghRepo">ZivLie01</div>
-            <div class="gh-msg" id="ghMsg">正在同步动态…</div>
-            <div class="gh-time" id="ghTime">--</div>
-          </div>
-        </div>
 
-        <div class="bottom-bar">
-          <div class="ready-status" id="bottomStatus">
-            <span class="ready-dot"></span>
-            <span id="bottomStatusText">工作区就绪</span>
+          <div class="bottom-bar">
+            <div class="ready-status" id="bottomStatus">
+              <span class="ready-dot"></span>
+              <span id="bottomStatusText">工作区就绪</span>
+            </div>
+            <div class="btn-group">
+              <button class="sm-btn sm-btn-secondary" id="btnConfig">设置</button>
+              <button class="sm-btn sm-btn-primary" id="btnNote">速记</button>
+            </div>
           </div>
-          <div class="btn-group">
-            <button class="sm-btn sm-btn-secondary" id="btnConfig">设置</button>
-            <button class="sm-btn sm-btn-primary" id="btnNote">速记</button>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ==================== QUICK CONFIG / NOTE DRAWER ==================== -->
-      <div class="drawer-backdrop" id="configDrawer">
-        <div class="drawer-head">
-          <span class="drawer-title" id="drawerTitle">小组件配置</span>
-          <button class="drawer-close" id="drawerClose">×</button>
-        </div>
-        <div class="drawer-body" id="drawerFields"></div>
-        <div class="drawer-foot">
-          <button class="sm-btn sm-btn-secondary" id="drawerCancel" style="height:28px;padding:0 12px;font-size:12px;">取消</button>
-          <button class="sm-btn sm-btn-primary" id="drawerSave" style="height:28px;padding:0 14px;font-size:12px;">保存</button>
+        <!-- ==================== QUICK CONFIG / NOTE DRAWER ==================== -->
+        <div class="drawer-backdrop" id="configDrawer">
+          <div class="drawer-head">
+            <span class="drawer-title" id="drawerTitle">小组件配置</span>
+            <button class="drawer-close" id="drawerClose">×</button>
+          </div>
+          <div class="drawer-body" id="drawerFields"></div>
+          <div class="drawer-foot">
+            <button class="sm-btn sm-btn-secondary" id="drawerCancel" style="height:30px;min-width:56px;padding:0 12px;font-size:12px;">取消</button>
+            <button class="sm-btn sm-btn-primary" id="drawerSave" style="height:30px;min-width:56px;padding:0 14px;font-size:12px;">保存</button>
+          </div>
         </div>
       </div>
-    </div>
     </div>
   </div>
 
   <script>
     (function () {
+      const DESIGN_WIDTH = 540;
+      const DESIGN_HEIGHT = 250;
       const isWidgetMode = new URLSearchParams(location.search).get('widget') === '1';
-      // Transparent frameless mode for desktop widget WebView (?widget=1)
+
+      // Transparent frameless mode for Android offscreen WebView (?widget=1)
       if (isWidgetMode) {
         document.documentElement.style.background = 'transparent';
         document.documentElement.style.height = '100%';
@@ -825,13 +831,11 @@
         }
         const card = document.getElementById('widgetCard');
         if (card) {
-          card.style.borderColor = 'rgba(15, 23, 42, 0.08)';
+          // Clean borderless elevation in widget bitmap so launcher clips crisp rounded edges cleanly
+          card.style.boxShadow = 'inset 0 1.5px 0 rgba(255, 255, 255, 0.96)';
         }
       }
 
-      // Fit canonical 684×312 card cleanly into the responsive scaler
-      const DESIGN_WIDTH = 684;
-      const DESIGN_HEIGHT = 312;
       const scalerEl = document.getElementById('widgetScaler');
       const cardEl = document.getElementById('widgetCard');
       function fitCardScale() {
@@ -859,8 +863,8 @@
       const STORAGE_KEY = 'smartisan_os8_zivlie01_widget_v2';
       const CACHE_KEY = 'smartisan_os8_zivlie01_cache_v2';
       const STATUS_CYCLE = [
-        { text: '运行正常', bg: '#ECFDF5', dot: '#10B981', fg: '#065F46', border: 'rgba(16,185,129,0.22)' },
-        { text: '联调冲刺', bg: '#FFFBEB', dot: '#F59E0B', fg: '#92400E', border: 'rgba(245,158,11,0.25)' },
+        { text: '运行正常', bg: '#ECFDF5', dot: '#10B981', fg: '#065F46', border: 'rgba(16,185,129,0.24)' },
+        { text: '联调冲刺', bg: '#FFFBEB', dot: '#F59E0B', fg: '#92400E', border: 'rgba(245,158,11,0.26)' },
         { text: '专注锁定', bg: '#F5F3FF', dot: '#8B5CF6', fg: '#5B21B6', border: 'rgba(139,92,246,0.24)' }
       ];
 
@@ -877,7 +881,7 @@
 
       const defaultState = {
         statusIdx: 0,
-        version: 'v1.0',
+        version: 'v1.0.2',
         thesisTitle: '毕业设计 · 核心架构',
         serialTag: 'THESIS-2026',
         progress: 68,
@@ -891,7 +895,9 @@
       let cache = { weather: null, github: null };
 
       try {
-        state = Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state = Object.assign(state, saved);
+        if (state.version === 'v1.0') state.version = defaultState.version;
         cache = Object.assign(cache, JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'));
       } catch (e) {}
 
@@ -935,8 +941,9 @@
 
         const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         document.getElementById('liveDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
-        document.getElementById('liveClock').textContent =
-          String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('syncStamp').textContent = `同步于 ${hh}:${mm}`;
 
         if (state.quickNote && state.quickNote.trim()) {
           document.getElementById('bottomStatusText').textContent = state.quickNote.trim();
@@ -945,7 +952,7 @@
 
       function renderWeather(w) {
         if (!w) return;
-        document.getElementById('weatherCity').textContent = w.city || '当前位置';
+        document.getElementById('weatherCity').textContent = w.city || '本地气象';
         document.getElementById('weatherTemp').textContent = Math.round(w.temp) + '°';
         document.getElementById('weatherCond').textContent = w.cond || '实时气象';
       }
@@ -953,11 +960,24 @@
       function renderGitHub(g) {
         if (!g) return;
         document.getElementById('ghRepo').textContent = g.repo || state.githubUser;
-        document.getElementById('ghMsg').textContent = g.msg || '暂无公开提交';
+        document.getElementById('ghMsg').textContent = g.msg || '仓库近期有更新';
         document.getElementById('ghTime').textContent = g.time ? relativeTime(g.time) : '--';
       }
 
-      /* 1. Auto-Location Weather (Browser Geolocation -> IP Fallback -> Open-Meteo) */
+      /* 1. Accurate Reverse Geocoding + Open-Meteo Weather */
+      async function reverseGeocodeZh(lat, lon) {
+        try {
+          const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh-Hans`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const name = data.city || data.locality || data.principalSubdivision;
+            if (name && name.trim()) return name.replace(/市$/, '');
+          }
+        } catch (e) {}
+        return null;
+      }
+
       async function fetchWeatherByCoords(lat, lon, cityLabel) {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
         const res = await fetch(url);
@@ -965,7 +985,7 @@
         const data = await res.json();
         const cur = data.current || {};
         const w = {
-          city: cityLabel || '自动定位',
+          city: cityLabel || '本地气象',
           temp: cur.temperature_2m,
           cond: WMO_MAP[cur.weather_code] || '多云',
           ts: Date.now()
@@ -979,68 +999,66 @@
         const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
         if (!res.ok) throw new Error('IP Geo failed');
         const geo = await res.json();
-        const city = geo.city || geo.region || '自动定位';
+        const zhCity = await reverseGeocodeZh(geo.latitude, geo.longitude);
+        const city = zhCity || geo.city || geo.region || '本地气象';
         await fetchWeatherByCoords(geo.latitude, geo.longitude, city);
       }
 
       function loadWeather() {
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            async (pos) => {
-              try {
-                // Reverse city name via IP Geo if available, or show 自动定位
-                let city = '当前位置';
+        return new Promise((resolve) => {
+          const done = () => resolve();
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              async (pos) => {
                 try {
-                  const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json();
-                  if (g && g.city) city = g.city;
-                } catch (e) {}
-                await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, city);
-              } catch (e) {
-                fetchWeatherByIP().catch(() => {});
-              }
-            },
-            () => {
-              fetchWeatherByIP().catch(() => {
-                if (!cache.weather) document.getElementById('weatherCond').textContent = '定位受限';
-              });
-            },
-            { timeout: 5000, maximumAge: 600000 }
-          );
-        } else {
-          fetchWeatherByIP().catch(() => {});
-        }
+                  const zhCity = await reverseGeocodeZh(pos.coords.latitude, pos.coords.longitude);
+                  await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, zhCity || '本地气象');
+                } catch (e) {
+                  await fetchWeatherByIP().catch(() => {});
+                }
+                done();
+              },
+              async () => {
+                await fetchWeatherByIP().catch(() => {
+                  if (!cache.weather) document.getElementById('weatherCond').textContent = '定位受限';
+                });
+                done();
+              },
+              { timeout: 4500, maximumAge: 600000 }
+            );
+          } else {
+            fetchWeatherByIP().catch(() => {}).finally(done);
+          }
+        });
       }
 
-      /* 2. GitHub Public Activity & Latest Push for ZivLie01 */
+      /* 2. Real-Time GitHub Latest Push: repos?sort=pushed -> /commits?per_page=1 */
       async function loadGitHub() {
         const user = encodeURIComponent(state.githubUser || 'ZivLie01');
         try {
-          const evRes = await fetch(`https://api.github.com/users/${user}/events/public?per_page=10`);
-          if (evRes.ok) {
-            const events = await evRes.json();
-            const pushEv = Array.isArray(events) ? events.find(e => e.type === 'PushEvent') : null;
-            if (pushEv) {
-              const repoName = (pushEv.repo && pushEv.repo.name) ? pushEv.repo.name.split('/').pop() : user;
-              const commits = (pushEv.payload && pushEv.payload.commits) || [];
-              const lastMsg = commits.length ? commits[commits.length - 1].message.split('\n')[0] : '推送新提交';
-              const g = { repo: repoName, msg: lastMsg, time: pushEv.created_at };
-              cache.github = g;
-              saveCache();
-              renderGitHub(g);
-              return;
-            }
-          }
-          // Fallback to most recently pushed public repository
           const repoRes = await fetch(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=1`);
           if (repoRes.ok) {
             const repos = await repoRes.json();
             if (Array.isArray(repos) && repos.length > 0) {
               const r = repos[0];
-              const g = {
-                repo: r.name,
-                msg: r.description || (r.language ? `${r.language} 仓库已更新` : '仓库近期有更新'),
-                time: r.pushed_at
-              };
+              let commitMsg = r.description || (r.language ? `${r.language} 仓库已更新` : '仓库近期有更新');
+              let commitTime = r.pushed_at;
+              try {
+                const cRes = await fetch(`https://api.github.com/repos/${user}/${encodeURIComponent(r.name)}/commits?per_page=1`);
+                if (cRes.ok) {
+                  const commits = await cRes.json();
+                  if (Array.isArray(commits) && commits.length > 0) {
+                    const c = commits[0];
+                    if (c.commit && c.commit.message) {
+                      commitMsg = c.commit.message.split('\n')[0];
+                    }
+                    if (c.commit && c.commit.author && c.commit.author.date) {
+                      commitTime = c.commit.author.date;
+                    }
+                  }
+                }
+              } catch (e) {}
+              const g = { repo: r.name, msg: commitMsg, time: commitTime };
               cache.github = g;
               saveCache();
               renderGitHub(g);
@@ -1054,8 +1072,19 @@
         }
       }
 
-      /* Battery info in bottom bar (when quickNote is empty) */
+      /* 3. Authentic Battery: prefer Android Native BatteryManager bridge over WebView getBattery() */
       function loadBattery() {
+        if (state.quickNote && state.quickNote.trim()) return;
+        if (window.SmartisanWidget && typeof window.SmartisanWidget.getBatteryJson === 'function') {
+          try {
+            const b = JSON.parse(window.SmartisanWidget.getBatteryJson());
+            if (b && typeof b.level === 'number' && b.level >= 0) {
+              document.getElementById('bottomStatusText').textContent =
+                (b.charging ? '充电中 ' : '电量 ') + Math.round(b.level) + '% · 就绪';
+              return;
+            }
+          } catch (e) {}
+        }
         if (navigator.getBattery) {
           navigator.getBattery().then((bat) => {
             function apply() {
@@ -1107,7 +1136,7 @@
         drawerTitle.textContent = '闪念速记（显示在右下角状态栏）';
         drawerFields.innerHTML = `
           <div class="field full">
-            <label>留空则自动显示系统电量</label>
+            <label>留空则自动显示真实手机电量</label>
             <textarea id="fNote" rows="3" placeholder="记下此刻的想法或下一步开发任务...">${state.quickNote}</textarea>
           </div>
         `;
@@ -1125,14 +1154,32 @@
         renderStatic();
       });
       document.getElementById('btnConfig').addEventListener('click', openConfigDrawer);
-      document.getElementById('milestoneCard').addEventListener('click', openConfigDrawer);
       document.getElementById('progTrack').addEventListener('click', openConfigDrawer);
       document.getElementById('progressLabel').addEventListener('click', openConfigDrawer);
       document.getElementById('btnNote').addEventListener('click', openNoteDrawer);
       document.getElementById('drawerClose').addEventListener('click', closeDrawer);
       document.getElementById('drawerCancel').addEventListener('click', closeDrawer);
 
-      document.getElementById('telemetryWell').addEventListener('click', () => {
+      // Tap bottom-left countdown milestone -> jump to user's Calendar app (in Android) or open config (in browser)
+      document.getElementById('milestoneCard').addEventListener('click', () => {
+        if (window.SmartisanWidget && typeof window.SmartisanWidget.openCalendar === 'function') {
+          window.SmartisanWidget.openCalendar();
+        } else {
+          openConfigDrawer();
+        }
+      });
+
+      // Tap weather / location cell -> jump to user's Weather app (in Android) or refresh (in browser)
+      document.getElementById('weatherCell').addEventListener('click', () => {
+        if (window.SmartisanWidget && typeof window.SmartisanWidget.openWeather === 'function') {
+          window.SmartisanWidget.openWeather();
+        } else {
+          loadWeather();
+        }
+      });
+
+      // Tap GitHub cell -> force refresh telemetry
+      document.getElementById('githubCell').addEventListener('click', () => {
         document.getElementById('ghTime').textContent = '刷新中…';
         loadWeather();
         loadGitHub();
@@ -1173,18 +1220,19 @@
       }
 
       const ghPromise = loadGitHub();
-      loadWeather();
+      const weatherPromise = loadWeather();
       loadBattery();
+
       if (isWidgetMode) {
         Promise.race([
-          ghPromise,
-          new Promise((r) => setTimeout(r, 2500))
-        ]).then(() => setTimeout(notifyNativeReady, 400));
+          Promise.all([ghPromise, weatherPromise]),
+          new Promise((r) => setTimeout(r, 3200))
+        ]).then(() => setTimeout(notifyNativeReady, 350));
       }
 
       // Auto-refresh intervals
       setInterval(renderStatic, 30000);
-      setInterval(() => { loadWeather(); loadGitHub(); }, 15 * 60 * 1000);
+      setInterval(() => { loadWeather(); loadGitHub(); loadBattery(); }, 15 * 60 * 1000);
     })();
   </script>
 </body>

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -376,7 +377,7 @@ class WidgetViewerActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     factory = { ctx ->
                         WebView(ctx).apply {
-                            setBackgroundColor(android.graphics.Color.parseColor("#F5F7FA"))
+                            setBackgroundColor(android.graphics.Color.parseColor("#F3F4F7"))
                             settings.apply {
                                 javaScriptEnabled = true
                                 domStorageEnabled = true
@@ -388,6 +389,23 @@ class WidgetViewerActivity : ComponentActivity() {
                                 allowFileAccess = false
                                 allowContentAccess = false
                             }
+                            addJavascriptInterface(
+                                object {
+                                    @JavascriptInterface
+                                    fun getBatteryJson(): String = WidgetStore.getBatteryInfoJson(this@WidgetViewerActivity)
+
+                                    @JavascriptInterface
+                                    fun openCalendar() {
+                                        runOnUiThread { WidgetStore.launchCalendarApp(this@WidgetViewerActivity) }
+                                    }
+
+                                    @JavascriptInterface
+                                    fun openWeather() {
+                                        runOnUiThread { WidgetStore.launchWeatherApp(this@WidgetViewerActivity) }
+                                    }
+                                },
+                                "SmartisanWidget",
+                            )
                             webChromeClient = object : WebChromeClient() {
                                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                     this@WidgetViewerActivity.loadingProgress = newProgress

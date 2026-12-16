@@ -5,6 +5,18 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- Allows listing installed launchable apps for custom Calendar/Weather shortcuts on Android 11+ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALENDAR" />
+        </intent>
+    </queries>
+
     <application
         android:name=".SmartisanWidgetsApp"
         android:allowBackup="true"
@@ -39,6 +51,8 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.zivlie.smartisanwidgets.ACTION_REFRESH_WIDGET" />
+                <action android:name="com.zivlie.smartisanwidgets.ACTION_OPEN_CALENDAR" />
+                <action android:name="com.zivlie.smartisanwidgets.ACTION_OPEN_WEATHER" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

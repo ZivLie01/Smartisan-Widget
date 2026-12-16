@@ -36,12 +36,12 @@ data class SnapshotResult(
 )
 
 object WebSnapshotRenderer {
-    private const val MAX_RENDER_WIDTH_PX = 840
-    private const val MAX_RENDER_HEIGHT_PX = 840
-    private const val MIN_RENDER_WIDTH_PX = 320
-    private const val MIN_RENDER_HEIGHT_PX = 140
-    private const val DEFAULT_SETTLE_DELAY_MS = 2200L
-    private const val READY_EXTRA_DELAY_MS = 280L
+    private const val MAX_RENDER_WIDTH_PX = 1040
+    private const val MAX_RENDER_HEIGHT_PX = 1040
+    private const val MIN_RENDER_WIDTH_PX = 360
+    private const val MIN_RENDER_HEIGHT_PX = 160
+    private const val DEFAULT_SETTLE_DELAY_MS = 2400L
+    private const val READY_EXTRA_DELAY_MS = 300L
     private const val HARD_TIMEOUT_MS = 12_000L
 
     /**
@@ -147,6 +147,19 @@ object WebSnapshotRenderer {
                                     mainHandler.postDelayed({ captureNow() }, READY_EXTRA_DELAY_MS)
                                 }
                             }
+                        }
+
+                        @JavascriptInterface
+                        fun getBatteryJson(): String = WidgetStore.getBatteryInfoJson(appContext)
+
+                        @JavascriptInterface
+                        fun openCalendar() {
+                            mainHandler.post { WidgetStore.launchCalendarApp(appContext) }
+                        }
+
+                        @JavascriptInterface
+                        fun openWeather() {
+                            mainHandler.post { WidgetStore.launchWeatherApp(appContext) }
                         }
                     }
                     wv.addJavascriptInterface(bridge, "SmartisanWidget")

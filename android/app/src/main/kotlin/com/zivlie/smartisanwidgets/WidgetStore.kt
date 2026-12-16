@@ -3,7 +3,14 @@ package com.zivlie.smartisanwidgets
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.provider.CalendarContract
+import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
 import java.io.File
 import java.io.FileOutputStream
@@ -20,6 +27,11 @@ data class WidgetConfig(
         get() = !localFileName.isNullOrBlank()
 }
 
+data class InstalledAppInfo(
+    val packageName: String,
+    val label: String,
+)
+
 object WidgetStore {
     const val DEFAULT_URL = "https://zivlie01.github.io/Smartisan-Widget/"
     const val DEFAULT_LABEL = "Smartisan OS 8 · Dev & Weather"
@@ -34,6 +46,37 @@ object WidgetStore {
     private const val KEY_UPDATED_PREFIX = "widget_updated_"
     private const val KEY_LOCAL_FILE_PREFIX = "widget_local_"
     private const val KEY_DEFAULT_URL = "default_widget_url"
+    private const val KEY_CALENDAR_PKG = "shortcut_calendar_pkg"
+    private const val KEY_WEATHER_PKG = "shortcut_weather_pkg"
+
+    private val KNOWN_CALENDAR_PACKAGES = listOf(
+        "com.google.android.calendar",
+        "com.coloros.calendar",
+        "com.oplus.calendar",
+        "com.android.calendar",
+        "com.xiaomi.calendar",
+        "com.samsung.android.calendar",
+        "com.huawei.calendar",
+        "com.bbk.calendar",
+        "com.smartisanos.calendar",
+    )
+
+    private val KNOWN_WEATHER_PACKAGES = listOf(
+        "com.google.android.apps.weather",
+        "com.coloros.weather2",
+        "com.oplus.weather",
+        "com.heytap.weather",
+        "com.miui.weather2",
+        "com.sec.android.daemonapp",
+        "com.huawei.android.totemweather",
+        "com.vivo.weather",
+        "com.smartisanos.weather",
+        "com.meizu.flyme.weather",
+        "com.caiyunapp.weather",
+        "org.breezyweather",
+        "wangdaye.com.geometricweather",
+        "com.moji.mjweather",
+    )
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -63,6 +106,139 @@ object WidgetStore {
         val normalized = normalizeUrl(url)
         prefs(context).edit().putString(KEY_DEFAULT_URL, normalized).apply()
     }
+
+    // ==================== CUSTOM SHORTCUT APPS (CALENDAR & WEATHER) ====================
+
+    fun getCalendarAppPackage(context: Context): String =
+        prefs(context).getString(KEY_CALENDAR_PKG, "").orEmpty()
+
+    fun setCalendarAppPackage(context: Context, packageName: String) {
+        prefs(context).edit().putString(KEY_CALENDAR_PKG, packageName.trim()).apply()
+    }
+
+    fun getWeatherAppPackage(context: Context): String =
+        prefs(context).getString(KEY_WEATHER_PKG, "").orEmpty()
+
+    fun setWeatherAppPackage(context: Context, packageName: String) {
+        prefs(context).edit().putString(KEY_WEATHER_PKG, packageName.trim()).apply()
+    }
+
+    fun resolveAppLabel(context: Context, packageName: String, autoFallbackText: String): String {
+        if (packageName.isBlank()) return autoFallbackText
+        return runCatching {
+            val pm = context.packageManager
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getApplicationInfo(packageName, 0)
+            }
+            pm.getApplicationLabel(info).toString()
+        }.getOrElse { packageName }
+    }
+
+    fun queryInstalledLauncherApps(context: Context, priorityKeywords: List<String> = emptyList()): List<InstalledAppInfo> {
+        val pm = context.packageManager
+        val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.queryIntentActivities(mainIntent, PackageManager.ResolveInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(mainIntent, 0)
+        }
+        val selfPkg = context.packageName
+        val unique = linkedMapOf<String, InstalledAppInfo>()
+        for (ri in resolved) {
+            val pkg = ri.activityInfo?.packageName ?: continue
+            if (pkg == selfPkg || unique.containsKey(pkg)) continue
+            val label = ri.loadLabel(pm).toString().trim().ifBlank { pkg }
+            unique[pkg] = InstalledAppInfo(pkg, label)
+        }
+        return unique.values.sortedWith(
+            compareByDescending<InstalledAppInfo> { app ->
+                priorityKeywords.any { kw ->
+                    app.label.contains(kw, ignoreCase = true) || app.packageName.contains(kw, ignoreCase = true)
+                }
+            }.thenBy { it.label.lowercase() },
+        )
+    }
+
+    fun launchCalendarApp(context: Context) {
+        val appCtx = context.applicationContext
+        val customPkg = getCalendarAppPackage(appCtx)
+        if (customPkg.isNotBlank() && tryLaunchPackage(appCtx, customPkg)) return
+
+        for (pkg in KNOWN_CALENDAR_PACKAGES) {
+            if (tryLaunchPackage(appCtx, pkg)) return
+        }
+
+        val catIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_APP_CALENDAR)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (tryStartActivity(appCtx, catIntent)) return
+
+        val calUri = CalendarContract.CONTENT_URI.buildUpon()
+            .appendPath("time")
+            .appendPath(System.currentTimeMillis().toString())
+            .build()
+        val viewIntent = Intent(Intent.ACTION_VIEW, calUri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (!tryStartActivity(appCtx, viewIntent)) {
+            Toast.makeText(appCtx, "未找到日历应用，请在 Smartisan Widgets 中自定义", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun launchWeatherApp(context: Context) {
+        val appCtx = context.applicationContext
+        val customPkg = getWeatherAppPackage(appCtx)
+        if (customPkg.isNotBlank() && tryLaunchPackage(appCtx, customPkg)) return
+
+        for (pkg in KNOWN_WEATHER_PACKAGES) {
+            if (tryLaunchPackage(appCtx, pkg)) return
+        }
+
+        // Dynamic scan for any installed app whose package or label contains weather / 天气
+        val autoMatch = queryInstalledLauncherApps(appCtx, listOf("weather", "天气")).firstOrNull { app ->
+            app.packageName.contains("weather", ignoreCase = true) || app.label.contains("天气")
+        }
+        if (autoMatch != null && tryLaunchPackage(appCtx, autoMatch.packageName)) return
+
+        val webFallback = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=weather")).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (!tryStartActivity(appCtx, webFallback)) {
+            Toast.makeText(appCtx, "未找到天气应用，请在 Smartisan Widgets 中自定义", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun getBatteryInfoJson(context: Context): String {
+        val appCtx = context.applicationContext
+        val intent = appCtx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.takeIf { it > 0 } ?: 100
+        val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val pct = if (level >= 0) (level * 100 / scale).coerceIn(0, 100) else -1
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        return """{"level":$pct,"charging":$charging}"""
+    }
+
+    private fun tryLaunchPackage(context: Context, packageName: String): Boolean {
+        val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return tryStartActivity(context, intent)
+    }
+
+    private fun tryStartActivity(context: Context, intent: Intent): Boolean {
+        return runCatching {
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    }
+
+    // ==================== PER-WIDGET CONFIG ====================
 
     fun getConfig(context: Context, appWidgetId: Int): WidgetConfig {
         val p = prefs(context)
@@ -148,10 +324,6 @@ object WidgetStore {
             apply()
         }
         return getConfig(context, appWidgetId)
-    }
-
-    fun setRefreshMinutes(context: Context, appWidgetId: Int, minutes: Int) {
-        prefs(context).edit().putInt(KEY_REFRESH_PREFIX + appWidgetId, minutes).apply()
     }
 
     fun markUpdated(context: Context, appWidgetId: Int, timestamp: Long = System.currentTimeMillis()) {

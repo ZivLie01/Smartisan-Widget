@@ -38,9 +38,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.zivlie.smartisanwidgets.ui.components.AppPickerDialog
 import com.zivlie.smartisanwidgets.ui.components.SmartisanCard
 import com.zivlie.smartisanwidgets.ui.components.SmartisanPrimaryButton
 import com.zivlie.smartisanwidgets.ui.components.SmartisanRedPill
@@ -79,10 +83,14 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
 
     private var defaultUrl by mutableStateOf(WidgetStore.DEFAULT_URL)
+    private var calendarPkg by mutableStateOf("")
+    private var weatherPkg by mutableStateOf("")
     private var activeWidgets by mutableStateOf<List<WidgetConfig>>(emptyList())
     private var snapshotRevision by mutableLongStateOf(0L)
     private var editingWidget by mutableStateOf<WidgetConfig?>(null)
     private var editingDefaultUrl by mutableStateOf(false)
+    private var pickingShortcutType by mutableStateOf<String?>(null)
+    private var installedAppsCache by mutableStateOf<List<InstalledAppInfo>>(emptyList())
     private var pendingImportWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private var pendingImportRefresh: Int = WidgetStore.DEFAULT_REFRESH_MINUTES
 
@@ -128,6 +136,8 @@ class MainActivity : ComponentActivity() {
             SmartisanWidgetsTheme {
                 MainDashboardScreen(
                     defaultUrl = defaultUrl,
+                    calendarLabel = WidgetStore.resolveAppLabel(this, calendarPkg, "自动（优先 Google / 系统日历）"),
+                    weatherLabel = WidgetStore.resolveAppLabel(this, weatherPkg, "自动（系统 / 已安装天气）"),
                     widgets = activeWidgets,
                     snapshotRevision = snapshotRevision,
                     onPinToDesktop = { requestPinWidget() },
@@ -140,6 +150,20 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     onEditDefaultUrl = { editingDefaultUrl = true },
+                    onPickCalendarApp = {
+                        installedAppsCache = WidgetStore.queryInstalledLauncherApps(
+                            this,
+                            listOf("calendar", "日历", "日程", "cal"),
+                        )
+                        pickingShortcutType = "calendar"
+                    },
+                    onPickWeatherApp = {
+                        installedAppsCache = WidgetStore.queryInstalledLauncherApps(
+                            this,
+                            listOf("weather", "天气", "气象", "彩云", "几何", "breezy"),
+                        )
+                        pickingShortcutType = "weather"
+                    },
                     onRefreshAll = {
                         WidgetUpdateCoordinator.refreshAllWidgets(this)
                         Toast.makeText(this, "已触发全部桌面卡片重绘", Toast.LENGTH_SHORT).show()
@@ -205,6 +229,35 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+
+                when (pickingShortcutType) {
+                    "calendar" -> AppPickerDialog(
+                        title = "选择点击「时间节点」跳转的日历应用",
+                        autoOptionLabel = "自动识别（优先 Google / 系统日历）",
+                        currentPackage = calendarPkg,
+                        apps = installedAppsCache,
+                        onDismiss = { pickingShortcutType = null },
+                        onSelect = { pkg ->
+                            WidgetStore.setCalendarAppPackage(this, pkg)
+                            pickingShortcutType = null
+                            reloadState()
+                            Toast.makeText(this, "已更新日历快捷跳转", Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                    "weather" -> AppPickerDialog(
+                        title = "选择点击「气象位置」跳转的天气应用",
+                        autoOptionLabel = "自动识别（系统 / 已安装天气）",
+                        currentPackage = weatherPkg,
+                        apps = installedAppsCache,
+                        onDismiss = { pickingShortcutType = null },
+                        onSelect = { pkg ->
+                            WidgetStore.setWeatherAppPackage(this, pkg)
+                            pickingShortcutType = null
+                            reloadState()
+                            Toast.makeText(this, "已更新天气快捷跳转", Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
             }
         }
     }
@@ -231,6 +284,8 @@ class MainActivity : ComponentActivity() {
 
     private fun reloadState() {
         defaultUrl = WidgetStore.getDefaultUrl(this)
+        calendarPkg = WidgetStore.getCalendarAppPackage(this)
+        weatherPkg = WidgetStore.getWeatherAppPackage(this)
         activeWidgets = WidgetStore.getActiveConfigs(this)
         snapshotRevision = System.currentTimeMillis()
     }
@@ -251,11 +306,15 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun MainDashboardScreen(
         defaultUrl: String,
+        calendarLabel: String,
+        weatherLabel: String,
         widgets: List<WidgetConfig>,
         snapshotRevision: Long,
         onPinToDesktop: () -> Unit,
         onPreviewDefault: () -> Unit,
         onEditDefaultUrl: () -> Unit,
+        onPickCalendarApp: () -> Unit,
+        onPickWeatherApp: () -> Unit,
         onRefreshAll: () -> Unit,
         onOpenWidget: (WidgetConfig) -> Unit,
         onRefreshWidget: (WidgetConfig) -> Unit,
@@ -287,7 +346,7 @@ class MainActivity : ComponentActivity() {
                                 letterSpacing = (-0.4).sp,
                             )
                             Spacer(Modifier.width(8.dp))
-                            SmartisanRedPill("v1.0.1")
+                            SmartisanRedPill("v1.0.2")
                         }
                         Spacer(Modifier.height(3.dp))
                         Text(
@@ -347,6 +406,75 @@ class MainActivity : ComponentActivity() {
                             icon = Icons.Rounded.Tune,
                             onClick = onEditDefaultUrl,
                         )
+                    }
+                }
+            }
+
+            // Custom Direct-Launch Shortcut Apps Card (Calendar + Weather)
+            item {
+                SmartisanCard {
+                    Text(
+                        text = "桌面分区直达应用",
+                        color = SmTextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "在桌面点击左下角「时间节点」直达日历，点击「当前位置/天气」直达天气，支持自定义为任意已安装应用。",
+                        color = SmTextSecondary,
+                        fontSize = 11.5.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    SmartisanWell(padding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("时间节点 → 日历", color = SmTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = calendarLabel,
+                                    color = SmBlueBottom,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            SmartisanSecondaryButton(
+                                text = "选择",
+                                icon = Icons.Rounded.CalendarMonth,
+                                onClick = onPickCalendarApp,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        HorizontalDivider(thickness = 1.dp, color = SmHairline)
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("当前位置 → 天气", color = SmTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = weatherLabel,
+                                    color = SmBlueBottom,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            SmartisanSecondaryButton(
+                                text = "选择",
+                                icon = Icons.Rounded.WbSunny,
+                                onClick = onPickWeatherApp,
+                            )
+                        }
                     }
                 }
             }
@@ -470,15 +598,15 @@ class MainActivity : ComponentActivity() {
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(684f / 312f)
-                            .clip(RoundedCornerShape(12.dp)),
+                            .aspectRatio(540f / 250f)
+                            .clip(RoundedCornerShape(16.dp)),
                     )
                 } else {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(684f / 312f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .aspectRatio(540f / 250f)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(Color.White)
                             .border(1.dp, SmHairline, RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center,

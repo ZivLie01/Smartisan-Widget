@@ -24,11 +24,13 @@ import java.util.concurrent.TimeUnit
 
 object WidgetUpdateCoordinator {
     const val ACTION_REFRESH_WIDGET = "com.zivlie.smartisanwidgets.ACTION_REFRESH_WIDGET"
+    const val ACTION_OPEN_CALENDAR = "com.zivlie.smartisanwidgets.ACTION_OPEN_CALENDAR"
+    const val ACTION_OPEN_WEATHER = "com.zivlie.smartisanwidgets.ACTION_OPEN_WEATHER"
     const val ACTION_SNAPSHOT_UPDATED = "com.zivlie.smartisanwidgets.ACTION_SNAPSHOT_UPDATED"
     const val EXTRA_WIDGET_ID = "extra_widget_id"
     private const val PERIODIC_WORK_NAME = "smartisan_widget_periodic_refresh"
     private const val DEFAULT_WIDTH_DP = 342
-    private const val DEFAULT_HEIGHT_DP = 156
+    private const val DEFAULT_HEIGHT_DP = 158
 
     fun refreshWidgetNow(context: Context, appWidgetId: Int) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
@@ -99,7 +101,7 @@ object WidgetUpdateCoordinator {
         }
         val views = RemoteViews(context.packageName, R.layout.widget_smartisan)
         views.setViewVisibility(R.id.widget_placeholder, View.VISIBLE)
-        views.setOnClickPendingIntent(R.id.widget_root, createViewerPendingIntent(context, appWidgetId))
+        bindHotspots(context, appWidgetId, views)
         AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, views)
     }
 
@@ -107,8 +109,22 @@ object WidgetUpdateCoordinator {
         val views = RemoteViews(context.packageName, R.layout.widget_smartisan)
         views.setImageViewBitmap(R.id.widget_image, bitmap)
         views.setViewVisibility(R.id.widget_placeholder, View.GONE)
-        views.setOnClickPendingIntent(R.id.widget_root, createViewerPendingIntent(context, appWidgetId))
+        bindHotspots(context, appWidgetId, views)
         AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, views)
+    }
+
+    private fun bindHotspots(context: Context, appWidgetId: Int, views: RemoteViews) {
+        val viewerIntent = createViewerPendingIntent(context, appWidgetId)
+        val calendarIntent = createBroadcastPendingIntent(context, ACTION_OPEN_CALENDAR, appWidgetId * 10 + 1)
+        val weatherIntent = createBroadcastPendingIntent(context, ACTION_OPEN_WEATHER, appWidgetId * 10 + 2)
+
+        views.setOnClickPendingIntent(R.id.widget_root, viewerIntent)
+        views.setOnClickPendingIntent(R.id.hotspot_left_main, viewerIntent)
+        views.setOnClickPendingIntent(R.id.hotspot_right_top, viewerIntent)
+        views.setOnClickPendingIntent(R.id.hotspot_github, viewerIntent)
+        views.setOnClickPendingIntent(R.id.hotspot_right_bottom, viewerIntent)
+        views.setOnClickPendingIntent(R.id.hotspot_calendar, calendarIntent)
+        views.setOnClickPendingIntent(R.id.hotspot_weather, weatherIntent)
     }
 
     private fun createViewerPendingIntent(context: Context, appWidgetId: Int): PendingIntent {
@@ -119,6 +135,18 @@ object WidgetUpdateCoordinator {
         return PendingIntent.getActivity(
             context,
             appWidgetId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun createBroadcastPendingIntent(context: Context, action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(context, SmartisanWidgetProvider::class.java).apply {
+            this.action = action
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -200,15 +228,23 @@ class SmartisanWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == WidgetUpdateCoordinator.ACTION_REFRESH_WIDGET) {
-            val id = intent.getIntExtra(
-                AppWidgetManager.EXTRA_APPWIDGET_ID,
-                AppWidgetManager.INVALID_APPWIDGET_ID,
-            )
-            if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                WidgetUpdateCoordinator.refreshWidgetNow(context, id)
-            } else {
-                WidgetUpdateCoordinator.refreshAllWidgets(context)
+        when (intent.action) {
+            WidgetUpdateCoordinator.ACTION_REFRESH_WIDGET -> {
+                val id = intent.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID,
+                )
+                if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                    WidgetUpdateCoordinator.refreshWidgetNow(context, id)
+                } else {
+                    WidgetUpdateCoordinator.refreshAllWidgets(context)
+                }
+            }
+            WidgetUpdateCoordinator.ACTION_OPEN_CALENDAR -> {
+                WidgetStore.launchCalendarApp(context)
+            }
+            WidgetUpdateCoordinator.ACTION_OPEN_WEATHER -> {
+                WidgetStore.launchWeatherApp(context)
             }
         }
     }

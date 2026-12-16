@@ -13,6 +13,77 @@
         android:contentDescription="@string/widget_name"
         android:scaleType="fitCenter" />
 
+    <!-- Direct tap hotspot overlay matching the 540x250 Smartisan card layout -->
+    <LinearLayout
+        android:id="@+id/widget_hotspots"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:weightSum="100">
+
+        <!-- Left half (46%): top opens interactive viewer; bottom-left opens Calendar -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="46"
+            android:orientation="vertical"
+            android:weightSum="100">
+
+            <FrameLayout
+                android:id="@+id/hotspot_left_main"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="66" />
+
+            <FrameLayout
+                android:id="@+id/hotspot_calendar"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="34" />
+        </LinearLayout>
+
+        <!-- Right half (54%): middle-left opens Weather; rest opens interactive viewer -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="54"
+            android:orientation="vertical"
+            android:weightSum="100">
+
+            <FrameLayout
+                android:id="@+id/hotspot_right_top"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="31" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="40"
+                android:orientation="horizontal"
+                android:weightSum="100">
+
+                <FrameLayout
+                    android:id="@+id/hotspot_weather"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="43" />
+
+                <FrameLayout
+                    android:id="@+id/hotspot_github"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="57" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/hotspot_right_bottom"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="29" />
+        </LinearLayout>
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/widget_placeholder"
         android:layout_width="match_parent"

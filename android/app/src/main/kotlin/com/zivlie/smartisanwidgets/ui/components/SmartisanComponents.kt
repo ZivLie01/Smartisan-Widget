@@ -16,11 +16,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -40,8 +44,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zivlie.smartisanwidgets.InstalledAppInfo
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueBorder
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueBottom
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueTop
@@ -341,4 +347,134 @@ fun WidgetSourceDialog(
             )
         },
     )
+}
+
+@Composable
+fun AppPickerDialog(
+    title: String,
+    autoOptionLabel: String,
+    currentPackage: String,
+    apps: List<InstalledAppInfo>,
+    onDismiss: () -> Unit,
+    onSelect: (packageName: String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(query, apps) {
+        val q = query.trim()
+        if (q.isEmpty()) apps
+        else apps.filter {
+            it.label.contains(q, ignoreCase = true) || it.packageName.contains(q, ignoreCase = true)
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFFFDFEFF),
+        shape = RoundedCornerShape(20.dp),
+        title = {
+            Text(
+                text = title,
+                color = SmTextPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("搜索应用名称或包名…", fontSize = 12.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = SmBlueTop,
+                        unfocusedBorderColor = SmHairlineStrong,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                    ),
+                )
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(290.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White)
+                        .border(1.dp, SmHairline, RoundedCornerShape(12.dp)),
+                ) {
+                    item(key = "__auto__") {
+                        AppPickerRow(
+                            label = autoOptionLabel,
+                            subLabel = "优先匹配 Google / 系统默认应用",
+                            selected = currentPackage.isBlank(),
+                            onClick = { onSelect("") },
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = SmHairline)
+                    }
+
+                    items(filtered, key = { it.packageName }) { app ->
+                        AppPickerRow(
+                            label = app.label,
+                            subLabel = app.packageName,
+                            selected = currentPackage == app.packageName,
+                            onClick = { onSelect(app.packageName) },
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = SmHairline)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            SmartisanSecondaryButton(
+                text = "关闭",
+                onClick = onDismiss,
+            )
+        },
+    )
+}
+
+@Composable
+private fun AppPickerRow(
+    label: String,
+    subLabel: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (selected) Color(0xFFEDF3FF) else Color.White)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                color = if (selected) SmBlueBottom else SmTextPrimary,
+                fontSize = 13.5.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subLabel,
+                color = SmTextSecondary,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = SmBlueBottom,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
 }

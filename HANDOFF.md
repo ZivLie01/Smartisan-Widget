@@ -48,12 +48,16 @@
   - 将 `html` / `body` 背景设为 `transparent`，关闭滚动条，清除 `.widget-stage` 外边距；
   - 让主卡片按 `Math.min(vw / designW, vh / designH)` 完整居中适配任意视口比例，避免被桌面裁切。
 
-### 2. JS Bridge 就绪回调
+### 2. JS Bridge 就绪回调与原生能力
 ```javascript
 // 原生端通过 WebView.addJavascriptInterface(..., "SmartisanWidget") 注入
-window.SmartisanWidget?.onReady?.();
+window.SmartisanWidget?.onReady?.();         // 页面字体与异步数据就绪后通知精准截图
+window.SmartisanWidget?.getBatteryJson?.();  // 返回真实手机电量 JSON: {"level":78,"charging":false}
+window.SmartisanWidget?.openCalendar?.();    // 跳转用户自定义的日历应用（默认自动识别 Google/系统日历）
+window.SmartisanWidget?.openWeather?.();     // 跳转用户自定义的天气应用（默认自动识别系统/已安装天气）
 ```
-- 页面在 `isWidgetMode` 下等待核心异步数据与 `document.fonts.ready` 就绪后主动调用，原生端会在 ~280ms 后执行 `postVisualStateCallback` 精准截图；若页面未调用，原生端有 2.2s 兜底延时与 12s 硬超时。
+- `index.html` 当前标准画布为 `540 × 250`（外圆角 `36px` / 内凹圆角 `24px`，附经典 Smartisan 细白竖条纹）。
+- 桌面 `widget_smartisan.xml` 叠加了对应比例的透明热区（左下角 `46% × 34%` 直达日历、右中左 `54% × 43% × 40%` 直达天气）。
 
 ### 3. 本地持久化与字体资源
 - `index.html` 使用 `localStorage` 键：`smartisan_os8_zivlie01_widget_v2`（用户配置/进度/速记）与 `smartisan_os8_zivlie01_cache_v2`（天气/GitHub 缓存）。
