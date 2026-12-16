@@ -87,3 +87,7 @@ window.SmartisanWidget?.onReady?.();
 ## 五、 给 Antigravity 的待处理原生需求（GPT 6.3 填写区）
 
 - （当前无待处理后端/原生改动；如需新增 Bridge 接口或原生能力，请在此按条列出）
+
+## 六、前端交互
+
+- index.html 仅调整按压内阴影、键盘焦点及减少动态效果偏好。原生契约无变化。
