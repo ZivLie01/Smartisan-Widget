@@ -4,12 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smartisan OS 8 · ZivLie01 Dev & Weather Widget</title>
-  <link rel="preload" href="./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/OPPO-Serif-VF-fast.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     /* ==========================================================================
-       Custom Variable Font: MiSansGoogleFlex-VF-CenteredColon-85
-       Two-tier loading: fast common subset first, full lossless WOFF2 on demand
+       Custom Variable Font: OPPO Serif v1.003 (wght: 150–700, 10 official weights)
+       Two-tier loading: fast common subset first, full 29,251-glyph WOFF2 on demand
        ========================================================================== */
+    @font-face {
+      font-family: "OPPOSerif";
+      src: url("./fonts/OPPO-Serif-VF-fast.woff2") format("woff2");
+      font-weight: 150 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "OPPOSerifFull";
+      src: url("./fonts/OPPO-Serif-VF.woff2") format("woff2");
+      font-weight: 150 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     @font-face {
       font-family: "MiSansGoogleFlex";
       src: url("./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2") format("woff2");
@@ -54,6 +70,10 @@
       --pad-outer-x: 22px;
       --r-well: 14px;
       --r-sub: 10px;
+      /* OPPO Serif Optical Weight Tokens (fvar: Regular=330, Medium=380, Demibold=450, Semibold=520, Bold=630, Heavy=700) */
+      --fw-medium: 420;
+      --fw-semibold: 520;
+      --fw-bold: 630;
     }
 
     * {
@@ -68,7 +88,9 @@
       min-height: 100dvh;
       overflow-x: hidden;
       overflow-y: auto;
-      font-family: "MiSansGoogleFlex", "MiSansGoogleFlexFull", -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      font-family: "OPPOSerif", "OPPOSerifFull", "MiSansGoogleFlex", "MiSansGoogleFlexFull", "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-weight: var(--fw-medium);
+      -webkit-font-smoothing: antialiased;
       background-color: var(--sm-bg-canvas);
       background-image:
         linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
@@ -238,10 +260,10 @@
     }
 
     .thesis-title {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 15.5px;
+      font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
-      letter-spacing: -0.2px;
+      letter-spacing: -0.1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -322,14 +344,14 @@
 
     .milestone-sub {
       font-size: 10.5px;
-      font-weight: 500;
+      font-weight: var(--fw-medium);
       color: var(--sm-text-secondary);
     }
 
     .milestone-main {
       margin-top: 2px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
     }
 
@@ -364,10 +386,10 @@
     }
 
     .right-title {
-      font-size: 17.5px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
-      letter-spacing: -0.3px;
+      letter-spacing: -0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -375,7 +397,7 @@
 
     .live-clock {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: var(--fw-bold);
       color: var(--sm-graphite);
       font-variant-numeric: tabular-nums;
       background: var(--sm-bg-well);
@@ -432,7 +454,7 @@
 
     .tele-label {
       font-size: 10.5px;
-      font-weight: 500;
+      font-weight: var(--fw-medium);
       color: var(--sm-text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -441,8 +463,8 @@
 
     .tele-value {
       margin-top: 2px;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 21px;
+      font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
@@ -451,7 +473,7 @@
     .tele-sub {
       margin-top: 4px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       color: var(--sm-blue-bottom);
       white-space: nowrap;
       overflow: hidden;
@@ -460,8 +482,8 @@
 
     .gh-repo {
       margin-top: 3px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: var(--fw-bold);
       color: var(--sm-text-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -471,7 +493,7 @@
     .gh-msg {
       margin-top: 3px;
       font-size: 11px;
-      font-weight: 500;
+      font-weight: var(--fw-medium);
       color: var(--sm-text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -481,7 +503,7 @@
     .gh-time {
       margin-top: 2px;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       color: var(--sm-blue-bottom);
       white-space: nowrap;
       overflow: hidden;
@@ -529,7 +551,7 @@
       padding: 0 14px;
       border-radius: 8px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
       cursor: pointer;
       display: inline-flex;
       align-items: center;

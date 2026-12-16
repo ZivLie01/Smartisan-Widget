@@ -4,3 +4,4 @@ exclude:
   - AGENTS.md
   - DESIGN.md
   - HANDOFF.md
+  - fonts/raw

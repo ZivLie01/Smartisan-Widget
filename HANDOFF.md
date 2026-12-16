@@ -58,8 +58,10 @@ window.SmartisanWidget?.onReady?.();
 ### 3. 本地持久化与字体资源
 - `index.html` 使用 `localStorage` 键：`smartisan_os8_zivlie01_widget_v2`（用户配置/进度/速记）与 `smartisan_os8_zivlie01_cache_v2`（天气/GitHub 缓存）。
 - 字体路径固定为相对路径：
-  - `./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2`（首屏常用字 1.32 MB）
-  - `./fonts/MiSansGoogleFlex-VF-CenteredColon-85.woff2`（全量兜底 11.37 MB）
+  - `./fonts/OPPO-Serif-VF-fast.woff2`（当前主字体首屏常用字 `2.48 MB`，`wght: 150–700`）
+  - `./fonts/OPPO-Serif-VF.woff2`（当前主字体全量 29,251 字形兜底 `21.96 MB`）
+  - `./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2` / `.woff2`（后备无衬线可变字体）
+  - 本地完整原始 TTF 位于 `fonts/raw/OPPO-Serif-VF.ttf` 与 `fonts/raw/OPPO-Serif-Latin-VF.ttf`（已 gitignore，不随 Pages 发布）
 
 ### 4. Android 图标密度规格
 | 目录 | `ic_launcher.webp` / `ic_launcher_round.webp` | `ic_launcher_foreground.png` (Adaptive 108dp) |

@@ -10,6 +10,9 @@ android/.cxx/
 android/app/release/
 *.hprof
 
+# Raw large TTF fonts (kept locally for user access; WOFF2 subsets are committed)
+fonts/raw/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

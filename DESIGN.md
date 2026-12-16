@@ -47,7 +47,7 @@ $$\text{外圆角} - \text{内边距} = \text{内圆角}$$
 - 示例：卡片外圆角 `24px` − 外边距 `12px` = 内部取景舱圆角 `12px`（桌面大圆角安全模式下为 `28px / 14px`）。
 
 ### 2. 字体与数字排版
-- **Web 小组件字体栈**：`"MiSansGoogleFlex", "MiSansGoogleFlexFull", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`（已内置居中冒号可变字体，时钟与数据统一启用 `font-variant-numeric: tabular-nums`）。
+- **Web 小组件字体栈**：主用 **`OPPO Serif v1.003`** 可变衬线字体（`"OPPOSerif", "OPPOSerifFull"`，10 档官方字重 `wght: 150–700`，推荐使用 `--fw-medium: 420` / `--fw-semibold: 520` / `--fw-bold: 630` 避免 700 误落 Heavy），以 `"MiSansGoogleFlex"` 为后备；时钟与数据统一启用 `font-variant-numeric: tabular-nums`。
 - **技术标签 / 徽标**：等宽字体 `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`。
 
 ### 3. Web 小组件画布与缩放约束
