@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smartisan OS 8 · ZivLie01 Dev & Weather Widget</title>
   <style>
     /* ==========================================================================
@@ -43,8 +43,9 @@
 
     html, body {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", "Noto Sans SC", sans-serif;
       background-color: var(--sm-bg-canvas);
       background-image:
@@ -60,19 +61,41 @@
 
     .widget-stage {
       width: 100%;
-      max-width: 680px;
+      max-width: 704px;
       padding: 10px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
     }
 
-    /* Tier 0: Ceramic White Main Chassis */
-    .sm-widget-card {
+    /* Proportional scaler matching 4×2 crop frame ratio (684 / 308 ≈ 2.221) */
+    .widget-scaler {
       position: relative;
       width: 100%;
-      aspect-ratio: 684 / 316;
-      min-height: 256px;
+      aspect-ratio: 684 / 308;
+    }
+
+    /* Mobile / Touch WebView (e.g. AnyWidget cropper): top-aligned to match crop box */
+    @media (pointer: coarse), (max-width: 719px) {
+      html, body {
+        align-items: flex-start;
+        background-image: none;
+      }
+
+      .widget-stage {
+        max-width: none;
+        padding: 0.85vw 1.7% 65dvh;
+      }
+    }
+
+    /* Tier 0: Ceramic White Main Chassis (Canonical 684×308 design canvas) */
+    .sm-widget-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 684px;
+      height: 308px;
+      transform-origin: top left;
       background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFD 100%);
       border: 1px solid var(--sm-border-hairline);
       border-radius: var(--r-outer);
@@ -213,6 +236,7 @@
       border-radius: 5px;
       padding: 1px 6px;
       box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+      white-space: nowrap;
     }
 
     .progress-label {
@@ -220,6 +244,7 @@
       font-weight: 600;
       color: var(--sm-blue-bottom);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .prog-track {
@@ -580,6 +605,7 @@
 </head>
 <body>
   <div class="widget-stage">
+    <div class="widget-scaler" id="widgetScaler">
     <div class="sm-widget-card" id="widgetCard">
       <!-- ==================== LEFT HALF: VISUAL WELL ==================== -->
       <section class="visual-well">
@@ -711,6 +737,7 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 
   <script>
@@ -718,10 +745,33 @@
       // Transparent frameless mode for desktop widget WebView (?widget=1)
       if (new URLSearchParams(location.search).get('widget') === '1') {
         document.documentElement.style.background = 'transparent';
+        document.documentElement.style.minHeight = '0';
         document.body.style.background = 'transparent';
+        document.body.style.minHeight = '0';
+        document.body.style.overflow = 'hidden';
+        document.body.style.alignItems = 'flex-start';
         const stage = document.querySelector('.widget-stage');
-        if (stage) stage.style.padding = '0';
+        if (stage) {
+          stage.style.padding = '0';
+          stage.style.maxWidth = 'none';
+        }
       }
+
+      // Fit canonical 684×308 card cleanly into the responsive scaler
+      const DESIGN_WIDTH = 684;
+      const scalerEl = document.getElementById('widgetScaler');
+      const cardEl = document.getElementById('widgetCard');
+      function fitCardScale() {
+        if (!scalerEl || !cardEl) return;
+        const w = scalerEl.clientWidth;
+        if (!w) return;
+        cardEl.style.transform = `scale(${w / DESIGN_WIDTH})`;
+      }
+      fitCardScale();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(fitCardScale).observe(scalerEl);
+      }
+      window.addEventListener('resize', fitCardScale);
 
       const STORAGE_KEY = 'smartisan_os8_zivlie01_widget_v2';
       const CACHE_KEY = 'smartisan_os8_zivlie01_cache_v2';
