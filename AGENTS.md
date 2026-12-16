@@ -19,7 +19,7 @@
 ### 2. Android 外壳端（`android/`）
 - **语言与框架**：Kotlin `2.3.20` + AGP `9.0.1` + Jetpack Compose（Compose BOM `2026.03.01`）+ Material 3（仅作为底座，视觉严格遵循 Smartisan OS 风格）。
 - **核心原生库**：`androidx.work:work-runtime-ktx`（定时/即时调度）、`androidx.webkit:webkit`（`WebViewAssetLoader` 本地 HTML 同源托管）。
-- **SDK 规格**：`minSdk = 26`、`compileSdk = 36.1`、`targetSdk = 36`，当前版本 `1.0.1`（`versionCode = 2`），包名 `com.zivlie.smartisanwidgets`。
+- **SDK 规格**：`minSdk = 26`、`compileSdk = 37.2`、`targetSdk = 37`（Android 17），当前版本 `1.0.3`（`versionCode = 4`），包名 `com.zivlie.smartisanwidgets`。
 
 ---
 
@@ -50,7 +50,8 @@ Smartisan Widgets/
             ├── SmartisanWidgetsApp.kt  # [Antigravity 保护区]
             ├── WidgetStore.kt          # [Antigravity 保护区]
             ├── WebSnapshotRenderer.kt  # [Antigravity 保护区]
-            └── SmartisanWidgetProvider.kt # [Antigravity 保护区]
+            ├── SmartisanWidgetProvider.kt # [Antigravity 保护区]
+            └── SmartisanWorldClockProvider.kt # [Antigravity 保护区] 原生实时走时世界时钟
 ```
 
 ---

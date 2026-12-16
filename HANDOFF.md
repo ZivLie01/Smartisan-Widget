@@ -3,7 +3,7 @@
 ## 一、 当前状态
 
 - 最新提交见 git log -1
-- **Android 基线**：构建配置为 1.0.2（versionCode 3）。本轮只修改网页与文档，未重新打包。
+- **Android 基线**：已升至 **1.0.3**（`versionCode = 4`，`compileSdk = 37.2` / `targetSdk = 37` / `minSdk = 26`），最新 Debug APK 已编译至 `android/app/build/outputs/apk/debug/app-debug.apk`。
 - **GitHub Pages 线上状态**：已上线并验证 `HTTP 200`
   - 预览地址：`https://zivlie01.github.io/Smartisan-Widget/`
   - 安卓离屏渲染地址：`https://zivlie01.github.io/Smartisan-Widget/?widget=1`
@@ -92,9 +92,10 @@ window.SmartisanWidget?.openWeather?.();     // 跳转用户自定义的天气�
 
 ## 五、 给 Antigravity 的待处理原生需求（GPT 6.3 填写区）
 
-- 建议按源决定日历和天气热区。当前 SmartisanWidgetProvider 对所有来源固定两处热区，清单、打卡和世界时钟应整卡打开交互页。当前可点卡片顶部进入。
-- 未发现运行时申请粗略位置的代码。建议在用户选择自动定位时由前台按需请求权限。原生截图兜底为 2400ms，慢网可能先截取缓存或等待状态。天气跳转与城市同步互相独立。
-- 时间组件使用快照，原生周期更新不能逐分钟走时。若需要桌面时钟实时更新，需另行实现原生时钟渲染。
+- （v1.0.3 已全部处理完此前 3 条需求，如后续有新原生需求请继续按条登记）
+  1. ✅ **按源动态热区**：`WidgetStore.inferDefaultHotspots()` 自动识别卡片来源——主仪表盘默认开启日历/天气热区，清单（`tasks.html`）、打卡（`habits.html`）、世界时钟（`world-clock.html`）及其他自定义卡片自动关闭热区并整卡打开交互页，且支持在「换源 / 配置」对话框内手动切换。
+  2. ✅ **运行时粗略定位按需授权 + 慢网截图优化**：`WidgetViewerActivity` 在网页发起定位请求时按需弹出系统 `ACCESS_COARSE_LOCATION` 权限申请，`MainActivity` 同步提供授权状态与一键授权；离屏渲染器未获权限时直接快速回退 IP 估算避免空等，慢网兜底延时提升至 `5500ms`（硬超时 `16000ms`）。
+  3. ✅ **原生实时走时世界时钟小组件**：新增 `SmartisanWorldClockProvider`（`widget_world_clock.xml` / `layout-v31`），使用原生 `TextClock` + `AnalogClock` 按系统分钟节拍零耗电实时走时，内置全部 25 个坚果 R2 城市，可在 `MainActivity` 一键添加到桌面或点击桌面时钟自定义 3 城市。
 
 ## 六、前端交互
 

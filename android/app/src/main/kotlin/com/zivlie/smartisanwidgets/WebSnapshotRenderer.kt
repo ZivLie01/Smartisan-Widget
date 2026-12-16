@@ -40,9 +40,9 @@ object WebSnapshotRenderer {
     private const val MAX_RENDER_HEIGHT_PX = 1040
     private const val MIN_RENDER_WIDTH_PX = 360
     private const val MIN_RENDER_HEIGHT_PX = 160
-    private const val DEFAULT_SETTLE_DELAY_MS = 2400L
+    private const val DEFAULT_SETTLE_DELAY_MS = 5500L
     private const val READY_EXTRA_DELAY_MS = 300L
-    private const val HARD_TIMEOUT_MS = 12_000L
+    private const val HARD_TIMEOUT_MS = 16_000L
 
     /**
      * Renders [url] inside an offscreen software-backed WebView at the widget's exact aspect ratio
@@ -169,7 +169,10 @@ object WebSnapshotRenderer {
                             origin: String?,
                             callback: GeolocationPermissions.Callback?,
                         ) {
-                            callback?.invoke(origin, true, false)
+                            // Only grant geolocation in offscreen snapshot if runtime permission is actually granted;
+                            // otherwise decline immediately so the page falls back to IP estimation without stalling.
+                            val granted = WidgetStore.hasCoarseLocationPermission(appContext)
+                            callback?.invoke(origin, granted, false)
                         }
                     }
 

@@ -29,6 +29,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zivlie.smartisanwidgets.InstalledAppInfo
+import com.zivlie.smartisanwidgets.WidgetStore
+import com.zivlie.smartisanwidgets.WorldClockCity
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueBorder
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueBottom
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueTop
@@ -231,13 +235,17 @@ fun WidgetSourceDialog(
     initialUrl: String,
     initialLabel: String,
     initialRefreshMinutes: Int,
+    initialHotspotsEnabled: Boolean = true,
+    showHotspotsOption: Boolean = true,
     onDismiss: () -> Unit,
-    onSaveUrl: (url: String, label: String, refreshMinutes: Int) -> Unit,
+    onSaveUrl: (url: String, label: String, refreshMinutes: Int, enableHotspots: Boolean) -> Unit,
     onPickLocalHtml: (refreshMinutes: Int) -> Unit,
 ) {
     var urlText by remember(initialUrl) { mutableStateOf(initialUrl) }
     var labelText by remember(initialLabel) { mutableStateOf(initialLabel) }
     var refreshMinutes by remember(initialRefreshMinutes) { mutableIntStateOf(initialRefreshMinutes) }
+    var hotspotsEnabled by remember(initialHotspotsEnabled) { mutableStateOf(initialHotspotsEnabled) }
+    var hotspotsTouchedByUser by remember(initialUrl) { mutableStateOf(false) }
 
     val refreshOptions = listOf(15 to "15 分钟", 30 to "30 分钟", 60 to "60 分钟", 0 to "仅手动")
 
@@ -272,7 +280,12 @@ fun WidgetSourceDialog(
 
                 OutlinedTextField(
                     value = urlText,
-                    onValueChange = { urlText = it },
+                    onValueChange = { newUrl ->
+                        urlText = newUrl
+                        if (!hotspotsTouchedByUser) {
+                            hotspotsEnabled = WidgetStore.inferDefaultHotspots(newUrl, null)
+                        }
+                    },
                     label = { Text("HTML 网址 (GitHub Pages / HTTPS)", fontSize = 12.sp) },
                     singleLine = false,
                     maxLines = 3,
@@ -326,6 +339,46 @@ fun WidgetSourceDialog(
                     }
                 }
 
+                if (showHotspotsOption) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFFF3F5F9))
+                            .border(1.dp, SmHairline, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "日历 / 天气桌面直达热区",
+                                color = SmTextPrimary,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = "清单、打卡、时钟建议关闭，整卡打开交互页",
+                                color = SmTextSecondary,
+                                fontSize = 10.5.sp,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Switch(
+                            checked = hotspotsEnabled,
+                            onCheckedChange = {
+                                hotspotsTouchedByUser = true
+                                hotspotsEnabled = it
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = SmBlueBottom,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = Color(0xFFD0D5DF),
+                            ),
+                        )
+                    }
+                }
+
                 SmartisanSecondaryButton(
                     text = "导入手机本地 .html 文件（离线运行）",
                     icon = Icons.Rounded.FolderOpen,
@@ -337,7 +390,110 @@ fun WidgetSourceDialog(
         confirmButton = {
             SmartisanPrimaryButton(
                 text = "保存并应用",
-                onClick = { onSaveUrl(urlText, labelText, refreshMinutes) },
+                onClick = { onSaveUrl(urlText, labelText, refreshMinutes, hotspotsEnabled) },
+            )
+        },
+        dismissButton = {
+            SmartisanSecondaryButton(
+                text = "取消",
+                onClick = onDismiss,
+            )
+        },
+    )
+}
+
+@Composable
+fun WorldClockCityDialog(
+    initialZones: List<String>,
+    cities: List<WorldClockCity>,
+    onDismiss: () -> Unit,
+    onSave: (List<String>) -> Unit,
+) {
+    var selectedSlot by remember { mutableIntStateOf(0) }
+    var zones by remember(initialZones) {
+        mutableStateOf(
+            if (initialZones.size == 3) initialZones else WidgetStore.DEFAULT_WORLD_CLOCK_ZONES,
+        )
+    }
+    val slotTitles = listOf("第 1 行", "第 2 行", "第 3 行")
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFFFDFEFF),
+        shape = RoundedCornerShape(20.dp),
+        title = {
+            Text(
+                text = "配置原生世界时钟城市",
+                color = SmTextPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    slotTitles.forEachIndexed { index, title ->
+                        val active = selectedSlot == index
+                        Surface(
+                            shape = RoundedCornerShape(9.dp),
+                            color = if (active) SmBlueBottom else Color(0xFFF1F4F8),
+                            border = BorderStroke(1.dp, if (active) SmBlueBorder else SmHairline),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { selectedSlot = index },
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text(
+                                    text = title,
+                                    color = if (active) Color(0xFFE3ECFF) else SmTextSecondary,
+                                    fontSize = 10.sp,
+                                )
+                                Text(
+                                    text = WidgetStore.cityNameForZone(zones[index]),
+                                    color = if (active) Color.White else SmTextPrimary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(260.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White)
+                        .border(1.dp, SmHairline, RoundedCornerShape(12.dp)),
+                ) {
+                    items(cities, key = { it.zoneId }) { city ->
+                        val isSelected = zones[selectedSlot] == city.zoneId
+                        AppPickerRow(
+                            label = city.name,
+                            subLabel = city.zoneId,
+                            selected = isSelected,
+                            onClick = {
+                                zones = zones.toMutableList().also { it[selectedSlot] = city.zoneId }
+                            },
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = SmHairline)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            SmartisanPrimaryButton(
+                text = "保存并同步桌面",
+                onClick = { onSave(zones) },
             )
         },
         dismissButton = {

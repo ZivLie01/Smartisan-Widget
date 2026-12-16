@@ -115,16 +115,24 @@ object WidgetUpdateCoordinator {
 
     private fun bindHotspots(context: Context, appWidgetId: Int, views: RemoteViews) {
         val viewerIntent = createViewerPendingIntent(context, appWidgetId)
-        val calendarIntent = createBroadcastPendingIntent(context, ACTION_OPEN_CALENDAR, appWidgetId * 10 + 1)
-        val weatherIntent = createBroadcastPendingIntent(context, ACTION_OPEN_WEATHER, appWidgetId * 10 + 2)
+        val config = WidgetStore.getConfig(context, appWidgetId)
 
         views.setOnClickPendingIntent(R.id.widget_root, viewerIntent)
-        views.setOnClickPendingIntent(R.id.hotspot_left_main, viewerIntent)
-        views.setOnClickPendingIntent(R.id.hotspot_right_top, viewerIntent)
-        views.setOnClickPendingIntent(R.id.hotspot_github, viewerIntent)
-        views.setOnClickPendingIntent(R.id.hotspot_right_bottom, viewerIntent)
-        views.setOnClickPendingIntent(R.id.hotspot_calendar, calendarIntent)
-        views.setOnClickPendingIntent(R.id.hotspot_weather, weatherIntent)
+        views.setOnClickPendingIntent(R.id.widget_image, viewerIntent)
+
+        if (config.enableShortcutHotspots) {
+            val calendarIntent = createBroadcastPendingIntent(context, ACTION_OPEN_CALENDAR, appWidgetId * 10 + 1)
+            val weatherIntent = createBroadcastPendingIntent(context, ACTION_OPEN_WEATHER, appWidgetId * 10 + 2)
+            views.setViewVisibility(R.id.widget_hotspots, View.VISIBLE)
+            views.setOnClickPendingIntent(R.id.hotspot_left_main, viewerIntent)
+            views.setOnClickPendingIntent(R.id.hotspot_right_top, viewerIntent)
+            views.setOnClickPendingIntent(R.id.hotspot_github, viewerIntent)
+            views.setOnClickPendingIntent(R.id.hotspot_right_bottom, viewerIntent)
+            views.setOnClickPendingIntent(R.id.hotspot_calendar, calendarIntent)
+            views.setOnClickPendingIntent(R.id.hotspot_weather, weatherIntent)
+        } else {
+            views.setViewVisibility(R.id.widget_hotspots, View.GONE)
+        }
     }
 
     private fun createViewerPendingIntent(context: Context, appWidgetId: Int): PendingIntent {

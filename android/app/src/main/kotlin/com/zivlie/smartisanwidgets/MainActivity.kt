@@ -1,5 +1,6 @@
 package com.zivlie.smartisanwidgets
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -39,7 +40,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.OpenInBrowser
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WbSunny
@@ -70,6 +73,7 @@ import com.zivlie.smartisanwidgets.ui.components.SmartisanSecondaryButton
 import com.zivlie.smartisanwidgets.ui.components.SmartisanStatusPill
 import com.zivlie.smartisanwidgets.ui.components.SmartisanWell
 import com.zivlie.smartisanwidgets.ui.components.WidgetSourceDialog
+import com.zivlie.smartisanwidgets.ui.components.WorldClockCityDialog
 import com.zivlie.smartisanwidgets.ui.theme.SmBlueBottom
 import com.zivlie.smartisanwidgets.ui.theme.SmCanvas
 import com.zivlie.smartisanwidgets.ui.theme.SmHairline
@@ -85,10 +89,13 @@ class MainActivity : ComponentActivity() {
     private var defaultUrl by mutableStateOf(WidgetStore.DEFAULT_URL)
     private var calendarPkg by mutableStateOf("")
     private var weatherPkg by mutableStateOf("")
+    private var worldClockZones by mutableStateOf(WidgetStore.DEFAULT_WORLD_CLOCK_ZONES)
+    private var locationGranted by mutableStateOf(false)
     private var activeWidgets by mutableStateOf<List<WidgetConfig>>(emptyList())
     private var snapshotRevision by mutableLongStateOf(0L)
     private var editingWidget by mutableStateOf<WidgetConfig?>(null)
     private var editingDefaultUrl by mutableStateOf(false)
+    private var editingWorldClock by mutableStateOf(false)
     private var pickingShortcutType by mutableStateOf<String?>(null)
     private var installedAppsCache by mutableStateOf<List<InstalledAppInfo>>(emptyList())
     private var pendingImportWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
@@ -97,6 +104,18 @@ class MainActivity : ComponentActivity() {
     private val snapshotReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             reloadState()
+        }
+    }
+
+    private val requestLocationLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted: Boolean ->
+        locationGranted = granted
+        if (granted) {
+            WidgetUpdateCoordinator.refreshAllWidgets(this)
+            Toast.makeText(this, "已授权粗略定位，正在刷新桌面气象…", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "未授予定位，天气将按 IP 估算或手动固定城市", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -116,6 +135,7 @@ class MainActivity : ComponentActivity() {
                 sourceUri = uri,
                 displayName = name,
                 refreshMinutes = pendingImportRefresh,
+                enableShortcutHotspots = null, // Auto-infer: OFF for tasks/habits/world-clock
             )
             WidgetUpdateCoordinator.ensurePeriodicRefresh(this, updated.refreshMinutes)
             WidgetUpdateCoordinator.refreshWidgetNow(this, targetId)
@@ -131,6 +151,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         reloadState()
+        handleLaunchIntent(intent)
 
         setContent {
             SmartisanWidgetsTheme {
@@ -138,9 +159,16 @@ class MainActivity : ComponentActivity() {
                     defaultUrl = defaultUrl,
                     calendarLabel = WidgetStore.resolveAppLabel(this, calendarPkg, "自动（优先 Google / 系统日历）"),
                     weatherLabel = WidgetStore.resolveAppLabel(this, weatherPkg, "自动（系统 / 已安装天气）"),
+                    worldClockSummary = worldClockZones.joinToString(" · ") { WidgetStore.cityNameForZone(it) },
+                    locationGranted = locationGranted,
                     widgets = activeWidgets,
                     snapshotRevision = snapshotRevision,
-                    onPinToDesktop = { requestPinWidget() },
+                    onPinHtmlWidget = { requestPinWidget(SmartisanWidgetProvider::class.java, "Smartisan 轻拟物小组件") },
+                    onPinWorldClock = { requestPinWidget(SmartisanWorldClockProvider::class.java, "Smartisan 实时世界时钟") },
+                    onEditWorldClock = { editingWorldClock = true },
+                    onRequestLocation = {
+                        requestLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    },
                     onPreviewDefault = {
                         startActivity(
                             Intent(this, WidgetViewerActivity::class.java).apply {
@@ -166,6 +194,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onRefreshAll = {
                         WidgetUpdateCoordinator.refreshAllWidgets(this)
+                        SmartisanWorldClockProvider.updateAll(this)
                         Toast.makeText(this, "已触发全部桌面卡片重绘", Toast.LENGTH_SHORT).show()
                     },
                     onOpenWidget = { config ->
@@ -189,14 +218,17 @@ class MainActivity : ComponentActivity() {
                         initialUrl = if (target.isLocalHtml) "" else target.url,
                         initialLabel = target.label,
                         initialRefreshMinutes = target.refreshMinutes,
+                        initialHotspotsEnabled = target.enableShortcutHotspots,
+                        showHotspotsOption = true,
                         onDismiss = { editingWidget = null },
-                        onSaveUrl = { rawUrl, label, refreshMins ->
+                        onSaveUrl = { rawUrl, label, refreshMins, hotspotsEnabled ->
                             val updated = WidgetStore.saveRemoteUrl(
                                 context = this,
                                 appWidgetId = target.appWidgetId,
                                 rawUrl = rawUrl,
                                 label = label,
                                 refreshMinutes = refreshMins,
+                                enableShortcutHotspots = hotspotsEnabled,
                             )
                             WidgetUpdateCoordinator.ensurePeriodicRefresh(this, updated.refreshMinutes)
                             WidgetUpdateCoordinator.refreshWidgetNow(this, target.appWidgetId)
@@ -217,8 +249,9 @@ class MainActivity : ComponentActivity() {
                         initialUrl = defaultUrl,
                         initialLabel = WidgetStore.DEFAULT_LABEL,
                         initialRefreshMinutes = WidgetStore.DEFAULT_REFRESH_MINUTES,
+                        showHotspotsOption = false,
                         onDismiss = { editingDefaultUrl = false },
-                        onSaveUrl = { rawUrl, _, _ ->
+                        onSaveUrl = { rawUrl, _, _, _ ->
                             WidgetStore.setDefaultUrl(this, rawUrl)
                             editingDefaultUrl = false
                             reloadState()
@@ -226,6 +259,21 @@ class MainActivity : ComponentActivity() {
                         },
                         onPickLocalHtml = {
                             Toast.makeText(this, "请先将小组件添加到桌面，再为其导入本地 HTML", Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
+
+                if (editingWorldClock) {
+                    WorldClockCityDialog(
+                        initialZones = worldClockZones,
+                        cities = WidgetStore.WORLD_CLOCK_CITIES,
+                        onDismiss = { editingWorldClock = false },
+                        onSave = { newZones ->
+                            WidgetStore.setWorldClockZones(this, newZones)
+                            SmartisanWorldClockProvider.updateAll(this)
+                            editingWorldClock = false
+                            reloadState()
+                            Toast.makeText(this, "已更新原生世界时钟城市", Toast.LENGTH_SHORT).show()
                         },
                     )
                 }
@@ -262,6 +310,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchIntent(intent)
+    }
+
     override fun onStart() {
         super.onStart()
         ContextCompat.registerReceiver(
@@ -282,24 +336,32 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(SmartisanWorldClockProvider.EXTRA_OPEN_WORLD_CLOCK_CONFIG, false) == true) {
+            editingWorldClock = true
+        }
+    }
+
     private fun reloadState() {
         defaultUrl = WidgetStore.getDefaultUrl(this)
         calendarPkg = WidgetStore.getCalendarAppPackage(this)
         weatherPkg = WidgetStore.getWeatherAppPackage(this)
+        worldClockZones = WidgetStore.getWorldClockZones(this)
+        locationGranted = WidgetStore.hasCoarseLocationPermission(this)
         activeWidgets = WidgetStore.getActiveConfigs(this)
         snapshotRevision = System.currentTimeMillis()
     }
 
-    private fun requestPinWidget() {
+    private fun requestPinWidget(providerClass: Class<*>, displayName: String) {
         val manager = AppWidgetManager.getInstance(this)
-        val provider = ComponentName(this, SmartisanWidgetProvider::class.java)
+        val provider = ComponentName(this, providerClass)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.isRequestPinAppWidgetSupported) {
             val accepted = manager.requestPinAppWidget(provider, null, null)
             if (!accepted) {
-                Toast.makeText(this, "当前桌面暂不支持直接添加，请长按桌面手动添加 Smartisan Widgets", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "当前桌面暂不支持直接添加，请长按桌面手动添加「$displayName」", Toast.LENGTH_LONG).show()
             }
         } else {
-            Toast.makeText(this, "请长按手机桌面空白处 → 添加小组件 → Smartisan Widgets", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "请长按手机桌面空白处 → 添加小组件 → $displayName", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -308,9 +370,14 @@ class MainActivity : ComponentActivity() {
         defaultUrl: String,
         calendarLabel: String,
         weatherLabel: String,
+        worldClockSummary: String,
+        locationGranted: Boolean,
         widgets: List<WidgetConfig>,
         snapshotRevision: Long,
-        onPinToDesktop: () -> Unit,
+        onPinHtmlWidget: () -> Unit,
+        onPinWorldClock: () -> Unit,
+        onEditWorldClock: () -> Unit,
+        onRequestLocation: () -> Unit,
         onPreviewDefault: () -> Unit,
         onEditDefaultUrl: () -> Unit,
         onPickCalendarApp: () -> Unit,
@@ -346,11 +413,11 @@ class MainActivity : ComponentActivity() {
                                 letterSpacing = (-0.4).sp,
                             )
                             Spacer(Modifier.width(8.dp))
-                            SmartisanRedPill("v1.0.2")
+                            SmartisanRedPill("v1.0.3")
                         }
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            text = "HTML 离屏高清渲染 · 点击交互即时同步桌面",
+                            text = "HTML 离屏高清渲染 · 原生实时走时世界时钟",
                             color = SmTextSecondary,
                             fontSize = 12.sp,
                         )
@@ -359,11 +426,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Quick Launcher Card
+            // Default HTML Widget Card
             item {
                 SmartisanCard {
                     Text(
-                        text = "默认小组件来源",
+                        text = "默认 HTML 小组件来源",
                         color = SmTextPrimary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -393,7 +460,7 @@ class MainActivity : ComponentActivity() {
                         SmartisanPrimaryButton(
                             text = "添加到桌面",
                             icon = Icons.AutoMirrored.Rounded.AddToHomeScreen,
-                            onClick = onPinToDesktop,
+                            onClick = onPinHtmlWidget,
                             modifier = Modifier.weight(1f),
                         )
                         SmartisanSecondaryButton(
@@ -410,24 +477,107 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Custom Direct-Launch Shortcut Apps Card (Calendar + Weather)
+            // Native Live-Ticking World Clock Card
             item {
                 SmartisanCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "原生实时世界时钟 (4×2)",
+                            color = SmTextPrimary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        SmartisanStatusPill("逐分钟零耗电")
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "桌面分区直达应用",
-                        color = SmTextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "在桌面点击左下角「时间节点」直达日历，点击「当前位置/天气」直达天气，支持自定义为任意已安装应用。",
+                        text = "原生 TextClock / AnalogClock 驱动，按系统节拍逐分钟实时走时，突破快照刷新周期限制。",
                         color = SmTextSecondary,
                         fontSize = 11.5.sp,
                         lineHeight = 17.sp,
                     )
                     Spacer(Modifier.height(10.dp))
                     SmartisanWell(padding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
+                        Text("当前三城市", color = SmTextSecondary, fontSize = 11.sp)
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = worldClockSummary,
+                            color = SmTextPrimary,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SmartisanPrimaryButton(
+                            text = "添加实时时钟",
+                            icon = Icons.AutoMirrored.Rounded.AddToHomeScreen,
+                            onClick = onPinWorldClock,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SmartisanSecondaryButton(
+                            text = "选城市",
+                            icon = Icons.Rounded.Public,
+                            onClick = onEditWorldClock,
+                        )
+                    }
+                }
+            }
+
+            // Custom Direct-Launch Shortcut Apps & Runtime Location Permission Card
+            item {
+                SmartisanCard {
+                    Text(
+                        text = "快捷跳转与定位权限",
+                        color = SmTextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "主仪表盘默认开启日历/天气直达热区，清单、打卡与世界时钟自动改为整卡打开交互页（可在「换源」中单独调整）。",
+                        color = SmTextSecondary,
+                        fontSize = 11.5.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    SmartisanWell(padding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("自动定位气象权限", color = SmTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = if (locationGranted) "已授权粗略定位（使用设备真实位置）" else "未授权（当前按 IP 估算或使用固定城市）",
+                                    color = if (locationGranted) SmBlueBottom else SmTextSecondary,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            if (locationGranted) {
+                                SmartisanStatusPill("已授权")
+                            } else {
+                                SmartisanSecondaryButton(
+                                    text = "授权",
+                                    icon = Icons.Rounded.MyLocation,
+                                    onClick = onRequestLocation,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        HorizontalDivider(thickness = 1.dp, color = SmHairline)
+                        Spacer(Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -479,7 +629,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Section Header for Active Widgets
+            // Section Header for Active HTML Widgets
             item {
                 Row(
                     modifier = Modifier
@@ -489,7 +639,7 @@ class MainActivity : ComponentActivity() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "已放置的桌面卡片 (${widgets.size})",
+                        text = "已放置的 HTML 桌面卡片 (${widgets.size})",
                         color = SmTextPrimary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -509,7 +659,7 @@ class MainActivity : ComponentActivity() {
                     SmartisanCard {
                         SmartisanWell(padding = PaddingValues(16.dp)) {
                             Text(
-                                text = "桌面还没有放置 Smartisan 卡片",
+                                text = "桌面还没有放置 Smartisan HTML 卡片",
                                 color = SmTextPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
@@ -560,6 +710,8 @@ class MainActivity : ComponentActivity() {
             else SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date(config.lastUpdatedAt))
         }
 
+        val hotspotTag = if (config.enableShortcutHotspots) "直达热区" else "整卡交互"
+
         SmartisanCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -577,7 +729,7 @@ class MainActivity : ComponentActivity() {
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = if (config.isLocalHtml) "本地 HTML · 上次渲染 $timeStr" else "${config.url} · $timeStr",
+                        text = if (config.isLocalHtml) "本地 HTML · $hotspotTag · $timeStr" else "${config.url} · $hotspotTag · $timeStr",
                         color = SmTextSecondary,
                         fontSize = 11.sp,
                         maxLines = 1,
@@ -608,7 +760,7 @@ class MainActivity : ComponentActivity() {
                             .aspectRatio(540f / 250f)
                             .clip(RoundedCornerShape(16.dp))
                             .background(Color.White)
-                            .border(1.dp, SmHairline, RoundedCornerShape(12.dp)),
+                            .border(1.dp, SmHairline, RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(

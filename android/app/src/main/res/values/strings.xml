@@ -3,4 +3,8 @@
     <string name="widget_name">Smartisan 轻拟物小组件 (4×2)</string>
     <string name="widget_description">渲染个人 HTML 卡片（支持 GitHub Pages 与本地离线 HTML），点击可直接交互并即时同步桌面。</string>
     <string name="widget_loading">正在渲染 Smartisan 卡片…</string>
+    <string name="world_clock_widget_name">Smartisan 实时世界时钟 (4×2)</string>
+    <string name="world_clock_description">原生零耗电逐分钟走时的三城市世界时钟，支持 25 个坚果 R2 预设城市与日夜表盘。</string>
+    <string name="world_clock_title">世界时钟</string>
+    <string name="world_clock_live_badge">实时走时</string>
 </resources>

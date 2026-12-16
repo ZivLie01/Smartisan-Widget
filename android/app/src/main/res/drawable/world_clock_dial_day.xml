@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Outer ceramic bezel -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50,2 A48,48 0 1,0 50,98 A48,48 0 1,0 50,2 Z"
+        android:strokeWidth="2"
+        android:strokeColor="#220F172A" />
+    <!-- Recessed light satin dial -->
+    <path
+        android:fillColor="#FFF2F4F7"
+        android:pathData="M50,10 A40,40 0 1,0 50,90 A40,40 0 1,0 50,10 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#1A0F172A" />
+    <!-- 4 subtle cardinal ticks -->
+    <path
+        android:pathData="M50,16 L50,22 M84,50 L78,50 M50,84 L50,78 M16,50 L22,50"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FF8E95A2"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,5 +1,6 @@
 package com.zivlie.smartisanwidgets
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -79,13 +80,32 @@ class WidgetViewerActivity : ComponentActivity() {
     private var currentUrl by mutableStateOf(WidgetStore.DEFAULT_URL)
     private var currentLabel by mutableStateOf(WidgetStore.DEFAULT_LABEL)
     private var currentRefreshMinutes by mutableIntStateOf(WidgetStore.DEFAULT_REFRESH_MINUTES)
+    private var currentHotspotsEnabled by mutableStateOf(true)
     private var isLocalSource by mutableStateOf(false)
     private var showConfigDialog by mutableStateOf(false)
     private var loadingProgress by mutableIntStateOf(0)
     private var pendingRefreshMinutes: Int = WidgetStore.DEFAULT_REFRESH_MINUTES
+    private var pendingHotspotsEnabled: Boolean? = null
+
+    private var pendingGeoOrigin: String? = null
+    private var pendingGeoCallback: GeolocationPermissions.Callback? = null
 
     private var webViewRef: WebView? = null
     private lateinit var assetLoader: androidx.webkit.WebViewAssetLoader
+
+    private val requestLocationLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted: Boolean ->
+        val origin = pendingGeoOrigin
+        val callback = pendingGeoCallback
+        pendingGeoOrigin = null
+        pendingGeoCallback = null
+        callback?.invoke(origin, granted, false)
+        if (granted) {
+            Toast.makeText(this, "已授权粗略定位，正在刷新本地气象", Toast.LENGTH_SHORT).show()
+            webViewRef?.reload()
+        }
+    }
 
     private val openHtmlLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -100,6 +120,7 @@ class WidgetViewerActivity : ComponentActivity() {
                     sourceUri = uri,
                     displayName = name,
                     refreshMinutes = pendingRefreshMinutes,
+                    enableShortcutHotspots = pendingHotspotsEnabled,
                 )
                 applyConfig(updated)
                 WidgetUpdateCoordinator.ensurePeriodicRefresh(this, updated.refreshMinutes)
@@ -154,8 +175,10 @@ class WidgetViewerActivity : ComponentActivity() {
                         initialUrl = if (isLocalSource) "" else currentUrl,
                         initialLabel = currentLabel,
                         initialRefreshMinutes = currentRefreshMinutes,
+                        initialHotspotsEnabled = currentHotspotsEnabled,
+                        showHotspotsOption = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID,
                         onDismiss = { showConfigDialog = false },
-                        onSaveUrl = { rawUrl, label, refreshMins ->
+                        onSaveUrl = { rawUrl, label, refreshMins, hotspotsEnabled ->
                             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                                 val updated = WidgetStore.saveRemoteUrl(
                                     context = this,
@@ -163,6 +186,7 @@ class WidgetViewerActivity : ComponentActivity() {
                                     rawUrl = rawUrl,
                                     label = label,
                                     refreshMinutes = refreshMins,
+                                    enableShortcutHotspots = hotspotsEnabled,
                                 )
                                 applyConfig(updated)
                                 WidgetUpdateCoordinator.ensurePeriodicRefresh(this, updated.refreshMinutes)
@@ -173,6 +197,7 @@ class WidgetViewerActivity : ComponentActivity() {
                                 currentUrl = normalized
                                 currentLabel = label.ifBlank { WidgetStore.DEFAULT_LABEL }
                                 currentRefreshMinutes = refreshMins
+                                currentHotspotsEnabled = WidgetStore.inferDefaultHotspots(normalized, null)
                                 isLocalSource = false
                             }
                             showConfigDialog = false
@@ -180,6 +205,7 @@ class WidgetViewerActivity : ComponentActivity() {
                         },
                         onPickLocalHtml = { refreshMins ->
                             pendingRefreshMinutes = refreshMins
+                            pendingHotspotsEnabled = null // Auto-infer from imported filename
                             openHtmlLauncher.launch(arrayOf("text/html", "application/xhtml+xml", "*/*"))
                         },
                     )
@@ -234,6 +260,7 @@ class WidgetViewerActivity : ComponentActivity() {
         currentUrl = config.url
         currentLabel = config.label
         currentRefreshMinutes = config.refreshMinutes
+        currentHotspotsEnabled = config.enableShortcutHotspots
         isLocalSource = config.isLocalHtml
     }
 
@@ -415,7 +442,13 @@ class WidgetViewerActivity : ComponentActivity() {
                                     origin: String?,
                                     callback: GeolocationPermissions.Callback?,
                                 ) {
-                                    callback?.invoke(origin, true, false)
+                                    if (WidgetStore.hasCoarseLocationPermission(this@WidgetViewerActivity)) {
+                                        callback?.invoke(origin, true, false)
+                                    } else {
+                                        pendingGeoOrigin = origin
+                                        pendingGeoCallback = callback
+                                        requestLocationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                    }
                                 }
                             }
                             webViewClient = object : WebViewClient() {

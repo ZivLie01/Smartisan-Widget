@@ -8,16 +8,16 @@ plugins {
 android {
   namespace = "com.zivlie.smartisanwidgets"
   compileSdk {
-    version = release(36) {
-      minorApiLevel = 1
+    version = release(37) {
+      minorApiLevel = 2
     }
   }
   defaultConfig {
     applicationId = "com.zivlie.smartisanwidgets"
     minSdk = 26
-    targetSdk = 36
-    versionCode = 3
-    versionName = "1.0.2"
+    targetSdk = 37
+    versionCode = 4
+    versionName = "1.0.3"
   }
 
   buildTypes {
