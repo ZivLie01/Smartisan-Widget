@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小组件收藏夹 · Smartisan Widgets</title>
+<style>
+@font-face { font-family:OPPOSerif; src:url(../fonts/OPPO-Serif-VF-fast.woff2);font-weight:150 700;font-display:swap }
+* { box-sizing:border-box }
+body { margin:0; color:#292e36; font:420 16px/1.6 OPPOSerif,serif;
+  background:repeating-linear-gradient(90deg,#f5f6f8 0 2px,#edeff3 2px 4px) }
+header { background:linear-gradient(#fff,#fafbfd); box-shadow:0 3px 12px #29344b14 }
+header div, main { width:min(1100px,94%); margin:auto }
+header div { display:flex; align-items:center; justify-content:space-between; min-height:72px }
+h1 { margin:0; font-weight:630; font-size:23px }
+a { text-decoration:none; color:#3560ae }
+a:active { filter:brightness(.85) }
+main { padding:28px 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px }
+section { min-width:0 }
+.preview { display:block; aspect-ratio:540/332; border-radius:6% / 10%; box-shadow:0 4px 10px #1c2d4817 }
+iframe { width:100%; height:100%; border:none; display:block; pointer-events:none }
+p { color:#586273; margin:14px 4px; font-size:15px }
+nav { display:flex; gap:10px; margin:0 4px }
+nav a { flex:1; text-align:center; font-size:15px; line-height:42px; color:#3a3d42; border-radius:10px;
+  border:1px solid #cbd2da; background:linear-gradient(white,#eff2f6); box-shadow:0 2px 3px #18315014 }
+nav a:first-child { background:linear-gradient(#5284da,#3e6ec4); border-color:#3560ae; color:white;
+  box-shadow:inset 0 1px #ffffff55,0 2px 3px #3e6ec426 }
+aside { grid-column:1/-1; padding:15px 20px; border-radius:16px; background:linear-gradient(#fff,#f9fbfd);
+  border:1px solid #dfe3e8; color:#525d6d; font-size:15px }
+@media(max-width:700px) { main { grid-template-columns:minmax(0,1fr); max-width:540px } }
+</style>
+</head>
+<body>
+<header><div><h1>小组件收藏夹</h1><a href="../index.html">开发与天气 ›</a></div></header>
+<main>
+  <section>
+    <a class="preview" href="./tasks.html" aria-label="打开随手清单">
+      <iframe src="./tasks.html?widget=1" title="随手清单预览" tabindex="-1"></iframe>
+    </a>
+    <p>勾选完成，点文字可编辑或删除。</p>
+    <nav><a href="./tasks.html">打开随手清单</a><a download href="./tasks.html">下载 HTML</a></nav>
+  </section>
+  <section>
+    <a class="preview" href="./habits.html" aria-label="打开一周打卡">
+      <iframe src="./habits.html?widget=1" title="一周打卡预览" tabindex="-1"></iframe>
+    </a>
+    <p>点习惯名改名，点圆格打卡或补记。</p>
+    <nav><a href="./habits.html">打开一周打卡</a><a download href="./habits.html">下载 HTML</a></nav>
+  </section>
+  <aside>在 Smartisan Widgets 中导入下载的 HTML，或将打开后的网页地址设为组件源。桌面上点卡片顶部进入交互页，退出时同步。网页预览和本地导入的数据分别保存。</aside>
+</main>
+</body>
+</html>

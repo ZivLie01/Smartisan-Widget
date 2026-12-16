@@ -1,1 +1,10 @@
-# Smartisan-Widget
+# Smartisan Widgets
+
+[开发与天气](index.html) · [小组件收藏夹](widgets/index.html)
+
+| 组件 | 用法 |
+|---|---|
+| [随手清单](widgets/tasks.html) | 新建待办，点方框勾选，点文字编辑或删除。每页 4 条。 |
+| [一周打卡](widgets/habits.html) | 点名称自定义 3 项习惯，点圆格打卡或撤销。支持往前翻周和补记。 |
+
+在 Smartisan Widgets 中为一个桌面实例选择本地 HTML，导入上表中的任一文件。也可以把已发布的组件网页地址设为来源，保留普通地址即可，App 会为截图自动添加 `?widget=1`。网页和本地导入各自保存数据。点桌面卡片上方进入交互页，退出时同步。左下和右中仍为原生的日历、天气快捷区。

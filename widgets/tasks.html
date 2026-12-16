@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>随手清单 · Smartisan Widgets</title>
+<script>
+  if (location.hostname === 'appassets.androidplatform.net') document.documentElement.classList.add('offline');
+  if (new URLSearchParams(location.search).get('widget') === '1') {
+    document.documentElement.classList.add('snapshot');
+  }
+</script>
+<style>
+@font-face{font-family:OPPOSerif;src:url(../fonts/OPPO-Serif-VF-fast.woff2);font-weight:150 700;font-display:swap}
+@font-face{font-family:OPPOSerifFull;src:url(../fonts/OPPO-Serif-VF.woff2);font-weight:150 700;font-display:swap}
+@font-face{font-family:MiSansGoogleFlex;src:url(../fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2);font-weight:100 900;font-display:swap}
+* { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent }
+body {
+  min-height:100vh; min-height:100dvh; padding:12px; overflow-x:hidden;
+  display:grid; place-items:center;
+  font:420 16px/1.4 OPPOSerif, OPPOSerifFull, MiSansGoogleFlex, "Noto Serif CJK SC", serif;
+  color:#292e36; font-variant-numeric:tabular-nums;
+  background:repeating-linear-gradient(90deg,#f5f6f8 0 2px,#eceef2 2px 4px);
+}
+.widget-scaler { position:relative; width:min(100%,540px); aspect-ratio:540/332; min-width:0 }
+main {
+  position:absolute; left:0; top:0; transform-origin:top left;
+  width:540px; height:332px; padding:12px; border-radius:36px; overflow:hidden;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,#c8d1dd24 3px 5px),linear-gradient(white,#f9fbfd);
+  box-shadow:inset 0 0 0 1px #162d451c, inset 0 2px white, 0 3px 5px #18315010, 0 10px 20px #1831500c;
+  user-select:none;
+}
+.snapshot, .snapshot body { background:transparent; width:100%; height:100%; min-height:0; overflow:hidden; padding:0 }
+.snapshot main { box-shadow:inset 0 0 0 1px #162d451c, inset 0 2px white }
+body { grid-template-columns:minmax(0,1fr) }
+button, input, select { color:inherit; font:inherit }
+button { cursor:pointer; background:none; border:none; padding:0; touch-action:manipulation }
+button:active { transform:translateY(1px); filter:brightness(.94) }
+:focus-visible { outline:2px solid #5284da; outline-offset:1px }
+button:disabled { opacity:.38; cursor:default }
+h1 { font-size:22px; font-weight:630; letter-spacing:1px }
+.muted { color:#6b7280; font-size:14px }
+.ellipsis { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+.key {
+  min-height:36px; padding:0 16px; border-radius:9px; font-size:15px; font-weight:520;
+  border:1px solid #cdd2db; background:linear-gradient(#fff,#eff1f5);
+  box-shadow:inset 0 1px #ffffffbd,0 1px 2px #1d212915
+}
+.primary {
+  background:linear-gradient(#5284da,#3e6ec4); color:white; border-color:#3560ae;
+  box-shadow:inset 0 1px #ffffff48,0 2px 3px #3560ae26
+}
+.key:active { box-shadow:inset 0 2px 3px #18223a33 }
+.well { border-radius:24px; background:linear-gradient(#eef2f7,#f7f9fc);
+  box-shadow:inset 0 1px 4px #22375024, inset 0 0 0 1px #25324616,0 1px white }
+.offline body { font-family:"OPPO Serif", "MiSans", "Noto Serif CJK SC", serif }
+dialog {
+  width:min(350px,92vw); margin:auto; padding:18px; color:#292e36; border:1px solid #dbe0e8;
+  border-radius:18px; background:linear-gradient(white,#f7f9fc); box-shadow:0 6px 18px #19243522;
+  max-height:92vh; max-height:92dvh; overflow:auto;
+}
+dialog::backdrop { background:#1a202c50 }
+dialog h2 { font-size:19px; font-weight:630; margin-bottom:12px }
+dialog label { display:block; margin:10px 0; color:#636c78; font-size:14px }
+input, select {
+  background:#fff; border:1px solid #cdd2db; border-radius:9px; box-shadow:inset 0 1px 3px #25324610;
+  width:100%; color:#292e36; font-size:16px; padding:9px; margin-top:4px
+}
+footer { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:16px }
+footer .key { min-height:40px }
+#warning { position:fixed; bottom:10px; color:#a6281f; background:#fff; padding:6px 12px; border-radius:8px }
+main { display:grid; grid-template-columns:174px 1fr; gap:21px }
+aside { display:flex; flex-direction:column; align-items:center; justify-content:space-evenly }
+#ring {
+  --arc:0deg; width:136px; height:136px; padding:10px; border-radius:50%;
+  background:conic-gradient(#5284da,#3e6ec4 var(--arc),#dbe1ea var(--arc));
+  box-shadow:inset 0 2px 3px #172d5333,0 1px white
+}
+#ring>div { display:grid; place-content:center; text-align:center; width:100%; height:100%; border-radius:50%;
+  background:linear-gradient(white,#f5f7fb); box-shadow:inset 0 1px white,0 2px 4px #1f33462e }
+#count { font-size:40px; font-weight:630; line-height:1.2 }
+#summary { font-size:14px; color:#646e7e }
+#add { width:134px; min-height:41px }
+section { min-width:0; padding:1px 10px 0 0 }
+header, nav, .row { display:flex; align-items:center }
+header { height:45px; justify-content:space-between; border-bottom:1px solid #d7dde5 }
+nav { gap:4px }
+nav button { width:34px; height:36px; font:24px/1 sans-serif; color:#476a9b }
+nav[hidden], #empty[hidden] { display:none }
+.row { height:45px; border-bottom:1px solid #dfe4eb }
+.row:last-child { border:none }
+.check { position:relative; display:grid; place-items:center; width:36px; height:100%; margin-left:-6px; flex:none }
+.check::before { content:''; width:21px; height:21px; border:1px solid #bcc6d3; border-radius:7px;
+  background:linear-gradient(#f0f3f8,white); box-shadow:inset 0 1px 2px #21354c19,0 1px white }
+.checked .check::before { background:linear-gradient(#5284da,#3e6ec4); border-color:#3560ae; box-shadow:inset 0 1px #ffffff55 }
+.checked .check::after { content:''; position:absolute; width:10px; height:5px; border:solid white;
+  border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg) }
+.checked .edit { text-decoration:line-through; color:#788395 }
+.edit { text-align:left; font-size:17px; flex:1; height:100% }
+#empty { height:175px; display:grid; place-content:center; justify-items:center; gap:5px }
+#remove { margin-right:auto; color:#b5372c }
+.roomy #ring { width:148px; height:148px }
+.roomy #add { height:60px }
+.roomy header { height:56px }
+.roomy .row { height:calc((100% - 56px)/4) }
+.roomy #list { display:contents }
+.roomy .edit { font-size:20px }
+.roomy .check { width:49px }
+.roomy #empty { height:210px }
+.roomy nav button { width:45px; height:48px }
+.roomy h1 { font-size:25px }
+.roomy .muted { font-size:16px }
+.roomy .key { font-size:18px }
+.key:disabled, button:disabled:active { transform:none }
+</style>
+</head>
+<body>
+<div class="widget-scaler">
+  <main aria-label="随手清单">
+    <aside class="well">
+      <div id="ring"><div><strong id="count"></strong><span id="summary"></span></div></div>
+      <button class="key primary" id="add">＋ 新建待办</button>
+    </aside>
+    <section>
+      <header>
+        <h1>随手清单</h1>
+        <nav aria-label="清单翻页">
+          <button id="back" aria-label="上一页">‹</button>
+          <span class="muted" id="page"></span>
+          <button id="next" aria-label="下一页">›</button>
+        </nav>
+      </header>
+      <div id="list"></div>
+      <div id="empty">
+        <svg width="68" height="64" viewBox="0 0 68 64" fill="none" aria-hidden="true">
+          <rect x="11" y="7" width="46" height="54" rx="7" fill="#c4ccda"/>
+          <rect x="11" y="5" width="46" height="53" rx="7" fill="#fafbfd" stroke="#adb8c7"/>
+          <path d="M21 23H46M21 32H40M21 41H34" stroke="#bdc6d3" stroke-width="3" stroke-linecap="round"/>
+          <rect x="23" y="2" width="22" height="9" rx="3" fill="#637a97"/>
+          <circle cx="51" cy="46" r="14" fill="#4977bd"/>
+          <path d="M44 46l5 5 9-10" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <p>清单还是空的</p>
+        <span class="muted">记下第一件想完成的事</span>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog aria-labelledby="editorTitle">
+  <form>
+    <h2 id="editorTitle">添加待办</h2>
+    <label>待办内容<input id="task" required maxlength="80" autocomplete="off" placeholder="要做什么？"></label>
+    <footer>
+      <button class="key" type="button" id="remove" hidden>删除</button>
+      <button class="key" type="button" id="cancel">取消</button>
+      <button class="key primary" type="submit">保存</button>
+    </footer>
+  </form>
+</dialog>
+<p role="alert" hidden id="warning">本次修改未保存，请检查设备存储权限</p>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const snapshot = document.documentElement.classList.contains('snapshot');
+const scaler = $('.widget-scaler');
+const card = $('main');
+function fit() {
+  const width = snapshot ? innerWidth : Math.min(540, document.body.clientWidth - 24);
+  if (width <= 0) return;
+  const height = snapshot ? Math.min(332, Math.max(250, innerHeight * 540 / width)) : 332;
+  const scale = snapshot ? Math.min(width / 540, innerHeight / height) : width / 540;
+  scaler.style.width = 540 * scale + 'px';
+  scaler.style.height = height * scale + 'px';
+  card.style.height = height + 'px';
+  card.classList.toggle('roomy', height >= 300);
+  card.style.transform = 'scale(' + scale + ')';
+}
+fit();
+if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+window.addEventListener('resize', fit);
+
+const editor = $('dialog');
+$('#cancel').onclick = () => editor.close();
+// The native viewer and snapshot share the same file path. Exclude ?widget=1.
+const key = 'smartisan.tasks.v1:' + location.pathname;
+function read(fallback) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (valid(saved)) return saved;
+  } catch {}
+  return fallback;
+}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    $('#warning').hidden = true;
+  } catch {
+    $('#warning').hidden = false;
+  }
+  render();
+}
+function valid(v) {
+  return Array.isArray(v) && v.every(item => item && typeof item.text === 'string' && typeof item.done === 'boolean');
+}
+let state = read([]);
+let page = 0;
+let editing = -1;
+const perPage = 4;
+const input = $('#task');
+function render() {
+  const done = state.filter(item => item.done).length;
+  const total = state.length;
+  const pages = Math.ceil(total / perPage);
+  page = Math.max(0, Math.min(page, pages - 1));
+  $('#count').textContent = total - done;
+  $('#summary').textContent = total && total === done ? '全部完成' : '待办事项';
+  $('#ring').style.setProperty('--arc', (total ? done / total * 360 : 0) + 'deg');
+  $('#ring').setAttribute('aria-label', '已完成 ' + done + ' 项，共 ' + total + ' 项');
+  $('nav').hidden = pages <= 1;
+  $('#page').textContent = (page + 1) + ' / ' + pages;
+  $('#back').disabled = page === 0;
+  $('#next').disabled = page + 1 >= pages;
+  $('#empty').hidden = total > 0;
+  const list = $('#list');
+  list.replaceChildren();
+  for (let i = page * perPage; i < Math.min((page + 1) * perPage, total); i++) {
+    const row = document.createElement('div');
+    row.className = state[i].done ? 'row checked' : 'row';
+    const check = document.createElement('button');
+    check.className = 'check';
+    check.setAttribute('aria-label', '完成 ' + state[i].text);
+    check.setAttribute('aria-pressed', state[i].done);
+    check.onclick = () => {
+      state[i].done = !state[i].done;
+      save();
+      list.children[i % perPage].firstChild.focus({preventScroll:true});
+    };
+    const edit = document.createElement('button');
+    edit.className = 'edit ellipsis';
+    edit.textContent = state[i].text;
+    edit.onclick = () => openTask(i);
+    row.append(check, edit);
+    list.append(row);
+  }
+}
+function openTask(i) {
+  editing = i;
+  $('#editorTitle').textContent = i < 0 ? '新建待办' : '编辑待办';
+  $('#remove').hidden = i < 0;
+  $('#remove').textContent = '删除';
+  input.value = i < 0 ? '' : state[i].text;
+  input.setCustomValidity('');
+  editor.showModal();
+  input.focus();
+}
+input.oninput = () => input.setCustomValidity('');
+$('#add').onclick = () => openTask(-1);
+$('#back').onclick = () => { page--; render(); };
+$('#next').onclick = () => { page++; render(); };
+$('#remove').onclick = () => {
+  if ($('#remove').textContent === '删除') {
+    $('#remove').textContent = '确认删除';
+    return;
+  }
+  state.splice(editing, 1);
+  editor.close();
+  save();
+};
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) {
+    input.setCustomValidity('请输入待办内容');
+    input.reportValidity();
+    return;
+  }
+  if (editing < 0) {
+    state.unshift({text, done:false});
+    page = 0;
+  } else {
+    state[editing].text = text;
+  }
+  editor.close();
+  save();
+};
+render();
+if (snapshot) {
+  requestAnimationFrame(async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => window.SmartisanWidget?.onReady?.());
+  });
+} else {
+  window.addEventListener('storage', event => {
+    if (event.key === key && !editor.open) {
+      state = read(state);
+      render();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !editor.open) {
+      state = read(state);
+      render();
+    }
+  });
+}
+</script>
+</body>
+</html>
