@@ -4,7 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smartisan OS 8 · ZivLie01 Dev & Weather Widget</title>
+  <link rel="preload" href="./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    /* ==========================================================================
+       Custom Variable Font: MiSansGoogleFlex-VF-CenteredColon-85
+       Two-tier loading: fast common subset first, full lossless WOFF2 on demand
+       ========================================================================== */
+    @font-face {
+      font-family: "MiSansGoogleFlex";
+      src: url("./fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "MiSansGoogleFlexFull";
+      src: url("./fonts/MiSansGoogleFlex-VF-CenteredColon-85.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     /* ==========================================================================
        Smartisan OS 7.0–8.0 Design Tokens (Blue-White-Red Soft Skeuomorphic)
        ========================================================================== */
@@ -27,10 +48,11 @@
       --sm-green-dot: #10B981;
       --sm-green-text: #065F46;
 
-      /* Concentric Corner Geometry: Outer(24) - Padding(12) = Inner(12) */
-      --r-outer: 24px;
-      --pad-outer: 12px;
-      --r-well: 12px;
+      /* Concentric Corner Geometry + Launcher Safe Area */
+      --r-outer: 28px;
+      --pad-outer-y: 16px;
+      --pad-outer-x: 22px;
+      --r-well: 14px;
       --r-sub: 10px;
     }
 
@@ -46,7 +68,7 @@
       min-height: 100dvh;
       overflow-x: hidden;
       overflow-y: auto;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", "Noto Sans SC", sans-serif;
+      font-family: "MiSansGoogleFlex", "MiSansGoogleFlexFull", -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Helvetica Neue", "Noto Sans SC", sans-serif;
       background-color: var(--sm-bg-canvas);
       background-image:
         linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
@@ -68,17 +90,18 @@
       justify-content: center;
     }
 
-    /* Proportional scaler matching 4×2 crop frame ratio (684 / 308 ≈ 2.221) */
+    /* Proportional scaler matching actual home screen 4×2 widget ratio (684 / 312 ≈ 2.192) */
     .widget-scaler {
       position: relative;
       width: 100%;
-      aspect-ratio: 684 / 308;
+      aspect-ratio: 684 / 312;
     }
 
     /* Mobile / Touch WebView (e.g. AnyWidget cropper): top-aligned to match crop box */
     @media (pointer: coarse), (max-width: 719px) {
       html, body {
         align-items: flex-start;
+        background-color: #FFFFFF;
         background-image: none;
       }
 
@@ -86,27 +109,32 @@
         max-width: none;
         padding: 0.85vw 1.7% 65dvh;
       }
+
+      .sm-widget-card {
+        border-color: transparent;
+        box-shadow: none;
+      }
     }
 
-    /* Tier 0: Ceramic White Main Chassis (Canonical 684×308 design canvas) */
+    /* Tier 0: Ceramic White Main Chassis (Canonical 684×312 design canvas) */
     .sm-widget-card {
       position: absolute;
       top: 0;
       left: 0;
       width: 684px;
-      height: 308px;
+      height: 312px;
       transform-origin: top left;
       background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFD 100%);
       border: 1px solid var(--sm-border-hairline);
       border-radius: var(--r-outer);
-      padding: var(--pad-outer);
+      padding: var(--pad-outer-y) var(--pad-outer-x);
       box-shadow:
         0 2px 6px rgba(15, 23, 42, 0.04),
         0 10px 24px rgba(15, 23, 42, 0.05),
         inset 0 1px 0 var(--sm-highlight-inner);
       display: grid;
-      grid-template-columns: 46.5% 1fr;
-      gap: 15px;
+      grid-template-columns: 45.5% 1fr;
+      gap: 14px;
       overflow: hidden;
     }
 
@@ -317,7 +345,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px 3px 3px 0;
+      padding: 2px 6px 4px 0;
       min-width: 0;
     }
 
@@ -330,8 +358,9 @@
     .right-title-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: flex-start;
+      gap: 10px;
+      padding-right: 48px;
     }
 
     .right-title {
