@@ -287,7 +287,7 @@ class MainActivity : ComponentActivity() {
                                 letterSpacing = (-0.4).sp,
                             )
                             Spacer(Modifier.width(8.dp))
-                            SmartisanRedPill("v1.0")
+                            SmartisanRedPill("v1.0.1")
                         }
                         Spacer(Modifier.height(3.dp))
                         Text(
