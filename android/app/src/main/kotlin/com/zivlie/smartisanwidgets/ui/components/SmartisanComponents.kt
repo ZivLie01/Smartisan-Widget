@@ -1,0 +1,344 @@
+package com.zivlie.smartisanwidgets.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zivlie.smartisanwidgets.ui.theme.SmBlueBorder
+import com.zivlie.smartisanwidgets.ui.theme.SmBlueBottom
+import com.zivlie.smartisanwidgets.ui.theme.SmBlueTop
+import com.zivlie.smartisanwidgets.ui.theme.SmCardBottom
+import com.zivlie.smartisanwidgets.ui.theme.SmCardTop
+import com.zivlie.smartisanwidgets.ui.theme.SmGreenBg
+import com.zivlie.smartisanwidgets.ui.theme.SmGreenDot
+import com.zivlie.smartisanwidgets.ui.theme.SmGreenText
+import com.zivlie.smartisanwidgets.ui.theme.SmHairline
+import com.zivlie.smartisanwidgets.ui.theme.SmHairlineStrong
+import com.zivlie.smartisanwidgets.ui.theme.SmRedBottom
+import com.zivlie.smartisanwidgets.ui.theme.SmRedTop
+import com.zivlie.smartisanwidgets.ui.theme.SmTextPrimary
+import com.zivlie.smartisanwidgets.ui.theme.SmTextSecondary
+import com.zivlie.smartisanwidgets.ui.theme.SmWellBottom
+import com.zivlie.smartisanwidgets.ui.theme.SmWellTop
+
+@Composable
+fun SmartisanCard(
+    modifier: Modifier = Modifier,
+    padding: PaddingValues = PaddingValues(16.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier = modifier
+            .shadow(elevation = 4.dp, shape = shape, ambientColor = Color(0x140F172A), spotColor = Color(0x180F172A))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(SmCardTop, SmCardBottom)))
+            .border(1.dp, SmHairline, shape)
+            .padding(padding),
+        content = content,
+    )
+}
+
+@Composable
+fun SmartisanWell(
+    modifier: Modifier = Modifier,
+    padding: PaddingValues = PaddingValues(12.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(SmWellTop, SmWellBottom)))
+            .border(1.dp, SmHairline, shape)
+            .padding(padding),
+        content = content,
+    )
+}
+
+@Composable
+fun SmartisanPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+) {
+    val shape = RoundedCornerShape(9.dp)
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .clip(shape)
+            .background(
+                if (enabled) Brush.verticalGradient(listOf(SmBlueTop, SmBlueBottom))
+                else Brush.verticalGradient(listOf(Color(0xFFB5C4DC), Color(0xFFA2B3CE))),
+            )
+            .border(1.dp, if (enabled) SmBlueBorder else Color(0xFF93A5C2), shape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = text,
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+fun SmartisanSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+) {
+    val shape = RoundedCornerShape(9.dp)
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFEFF2F6))))
+            .border(1.dp, SmHairlineStrong, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SmTextPrimary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = text,
+            color = SmTextPrimary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+fun SmartisanRedPill(text: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(999.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(SmRedTop, SmRedBottom)))
+            .border(1.dp, Color(0xFFB8281B), shape)
+            .padding(horizontal = 9.dp, vertical = 3.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = Color.White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+fun SmartisanStatusPill(text: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(999.dp)
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(SmGreenBg)
+            .border(1.dp, Color(0x3810B981), shape)
+            .padding(horizontal = 9.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(SmGreenDot),
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = text,
+            color = SmGreenText,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+fun WidgetSourceDialog(
+    title: String,
+    initialUrl: String,
+    initialLabel: String,
+    initialRefreshMinutes: Int,
+    onDismiss: () -> Unit,
+    onSaveUrl: (url: String, label: String, refreshMinutes: Int) -> Unit,
+    onPickLocalHtml: (refreshMinutes: Int) -> Unit,
+) {
+    var urlText by remember(initialUrl) { mutableStateOf(initialUrl) }
+    var labelText by remember(initialLabel) { mutableStateOf(initialLabel) }
+    var refreshMinutes by remember(initialRefreshMinutes) { mutableIntStateOf(initialRefreshMinutes) }
+
+    val refreshOptions = listOf(15 to "15 分钟", 30 to "30 分钟", 60 to "60 分钟", 0 to "仅手动")
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFFFDFEFF),
+        shape = RoundedCornerShape(20.dp),
+        title = {
+            Text(
+                text = title,
+                color = SmTextPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = labelText,
+                    onValueChange = { labelText = it },
+                    label = { Text("卡片名称", fontSize = 12.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = SmBlueTop,
+                        unfocusedBorderColor = SmHairlineStrong,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                    ),
+                )
+
+                OutlinedTextField(
+                    value = urlText,
+                    onValueChange = { urlText = it },
+                    label = { Text("HTML 网址 (GitHub Pages / HTTPS)", fontSize = 12.sp) },
+                    singleLine = false,
+                    maxLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = SmBlueTop,
+                        unfocusedBorderColor = SmHairlineStrong,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                    ),
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "后台自动刷新间隔",
+                        color = SmTextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        refreshOptions.forEach { (mins, name) ->
+                            val selected = refreshMinutes == mins
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (selected) SmBlueBottom else Color(0xFFF1F4F8),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) SmBlueBorder else SmHairline,
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { refreshMinutes = mins },
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(vertical = 7.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = name,
+                                        color = if (selected) Color.White else SmTextPrimary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                SmartisanSecondaryButton(
+                    text = "导入手机本地 .html 文件（离线运行）",
+                    icon = Icons.Rounded.FolderOpen,
+                    onClick = { onPickLocalHtml(refreshMinutes) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            SmartisanPrimaryButton(
+                text = "保存并应用",
+                onClick = { onSaveUrl(urlText, labelText, refreshMinutes) },
+            )
+        },
+        dismissButton = {
+            SmartisanSecondaryButton(
+                text = "取消",
+                onClick = onDismiss,
+            )
+        },
+    )
+}

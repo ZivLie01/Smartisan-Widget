@@ -1,0 +1,15 @@
+# Android / Gradle build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/captures/
+android/.cxx/
+android/app/release/
+*.hprof
+
+# OS / Editor
+.DS_Store
+Thumbs.db

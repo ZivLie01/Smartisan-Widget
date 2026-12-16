@@ -771,27 +771,48 @@
 
   <script>
     (function () {
+      const isWidgetMode = new URLSearchParams(location.search).get('widget') === '1';
       // Transparent frameless mode for desktop widget WebView (?widget=1)
-      if (new URLSearchParams(location.search).get('widget') === '1') {
+      if (isWidgetMode) {
         document.documentElement.style.background = 'transparent';
+        document.documentElement.style.height = '100%';
         document.documentElement.style.minHeight = '0';
         document.body.style.background = 'transparent';
+        document.body.style.height = '100%';
         document.body.style.minHeight = '0';
         document.body.style.overflow = 'hidden';
-        document.body.style.alignItems = 'flex-start';
+        document.body.style.alignItems = 'center';
+        document.body.style.justifyContent = 'center';
         const stage = document.querySelector('.widget-stage');
         if (stage) {
           stage.style.padding = '0';
           stage.style.maxWidth = 'none';
+          stage.style.height = '100%';
+          stage.style.alignItems = 'center';
+        }
+        const card = document.getElementById('widgetCard');
+        if (card) {
+          card.style.borderColor = 'rgba(15, 23, 42, 0.08)';
         }
       }
 
-      // Fit canonical 684×308 card cleanly into the responsive scaler
+      // Fit canonical 684×312 card cleanly into the responsive scaler
       const DESIGN_WIDTH = 684;
+      const DESIGN_HEIGHT = 312;
       const scalerEl = document.getElementById('widgetScaler');
       const cardEl = document.getElementById('widgetCard');
       function fitCardScale() {
         if (!scalerEl || !cardEl) return;
+        if (isWidgetMode) {
+          const vw = window.innerWidth || scalerEl.clientWidth;
+          const vh = window.innerHeight || (vw * DESIGN_HEIGHT / DESIGN_WIDTH);
+          if (!vw || !vh) return;
+          const scale = Math.min(vw / DESIGN_WIDTH, vh / DESIGN_HEIGHT);
+          scalerEl.style.width = `${DESIGN_WIDTH * scale}px`;
+          scalerEl.style.height = `${DESIGN_HEIGHT * scale}px`;
+          cardEl.style.transform = `scale(${scale})`;
+          return;
+        }
         const w = scalerEl.clientWidth;
         if (!w) return;
         cardEl.style.transform = `scale(${w / DESIGN_WIDTH})`;
@@ -1108,9 +1129,25 @@
       renderStatic();
       if (cache.weather) renderWeather(cache.weather);
       if (cache.github) renderGitHub(cache.github);
+
+      function notifyNativeReady() {
+        if (window.SmartisanWidget && typeof window.SmartisanWidget.onReady === 'function') {
+          const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+          fontsReady.then(() => {
+            requestAnimationFrame(() => window.SmartisanWidget.onReady());
+          });
+        }
+      }
+
+      const ghPromise = loadGitHub();
       loadWeather();
-      loadGitHub();
       loadBattery();
+      if (isWidgetMode) {
+        Promise.race([
+          ghPromise,
+          new Promise((r) => setTimeout(r, 2500))
+        ]).then(() => setTimeout(notifyNativeReady, 400));
+      }
 
       // Auto-refresh intervals
       setInterval(renderStatic, 30000);
