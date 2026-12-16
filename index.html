@@ -44,7 +44,7 @@
 
     /* ==========================================================================
        Smartisan OS 7.0–8.0 Design Tokens (Blue-White-Red Soft Skeuomorphic)
-       Canonical 540×250 canvas -> ~25% larger, crisper legibility & touch targets
+       Adaptive 540×250–332 canvas -> ~25% larger, crisper legibility & touch targets
        ========================================================================== */
     :root {
       --sm-bg-canvas: #F3F4F7;
@@ -117,11 +117,11 @@
       justify-content: center;
     }
 
-    /* Proportional scaler matching 4×2 launcher grid (540 / 250 = 2.16) */
+    /* The launcher selects a height between compact 4×2 and the weather card ratio. */
     .widget-scaler {
       position: relative;
       width: 100%;
-      aspect-ratio: 540 / 250;
+      aspect-ratio: 540 / 332;
     }
 
     /* Mobile / Touch preview (inside WidgetViewerActivity or phone browser) */
@@ -138,7 +138,7 @@
       top: 0;
       left: 0;
       width: 540px;
-      height: 250px;
+      height: 332px;
       transform-origin: top left;
       background-color: #FFFFFF;
       background-image:
@@ -217,7 +217,7 @@
       height: 6.5px;
       border-radius: 50%;
       background: var(--sm-green-dot);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18), 0 0 6px #10b98166;
     }
 
     .version-pill {
@@ -372,14 +372,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 4px 4px 0;
+      padding: 5px 5px 5px 0;
       min-width: 0;
     }
 
     .right-header-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .right-title-row {
@@ -412,6 +412,12 @@
       white-space: nowrap;
     }
 
+    #syncStamp {
+      font: inherit; color: #3e6ec4; border: 0; cursor: pointer;
+      padding: 2px 3px; background: none; position: relative;
+    }
+    #syncStamp:empty { display: none; }
+    #syncStamp::after { content: ""; position: absolute; inset: -9px -6px; }
     .right-meta {
       display: flex;
       align-items: center;
@@ -435,12 +441,12 @@
     .telemetry-well {
       display: grid;
       grid-template-columns: 43% 57%;
-      background: linear-gradient(180deg, #F0F3F8 0%, #F9FBFE 100%);
+      background: linear-gradient(#e7ecf3, #f6f8fb);
       border: 1px solid rgba(15, 23, 42, 0.075);
       border-radius: 16px;
       padding: 9px 0;
       box-shadow:
-        inset 0 1.5px 3px rgba(15, 23, 42, 0.05),
+        inset 0 2px 4px #3546611f, inset 0 0 0 1px #ffffff59,
         0 1px 0 rgba(255, 255, 255, 0.92);
     }
 
@@ -526,6 +532,7 @@
     }
 
     .ready-status {
+      padding: 4px;
       display: inline-flex;
       align-items: center;
       gap: 5.5px;
@@ -538,11 +545,14 @@
       min-width: 0;
     }
 
+    #bottomStatusText { overflow: hidden; text-overflow: ellipsis; }
+
     .ready-dot {
       width: 6.5px;
       height: 6.5px;
       border-radius: 50%;
-      background: var(--sm-green-dot);
+      background: #9da7b5;
+      box-shadow: inset 0 1px 1px #414e6344;
       flex-shrink: 0;
     }
 
@@ -587,83 +597,94 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.36);
     }
 
-    /* Drawer */
+    .charging .ready-dot {
+      background: radial-gradient(circle at 40% 28%, #ccffe3, #20c68a 42%, #0b9966);
+      box-shadow: 0 0 0 2px #10b98130, 0 0 7px 1px #10b98170;
+    }
+    .tele-cell + .tele-cell { box-shadow: -1px 0 #ffffffb8; }
+    .sm-btn { touch-action: manipulation; }
+    .btn-group .sm-btn {
+      position: relative; height: 39px; min-width: 63px; padding: 0 10px;
+      font-size: 14px; border-radius: calc(var(--r-outer) - 18px);
+    }
+    /* Expand the touch target without increasing the visible keycap. */
+    .btn-group .sm-btn::after {
+      content: ""; position: absolute; inset: -5px -3px;
+    }
+    .btn-group .sm-btn-primary { box-shadow: inset 0 1px #ffffff70, 0 2px #31589b, 0 4px 6px #233b6b29; }
+    .btn-group .sm-btn-secondary { box-shadow: inset 0 1px white, 0 2px #c8cfd9, 0 4px 5px #26334c19; }
+    .btn-group .sm-btn:active { transform: translateY(2px); box-shadow: inset 0 2px 4px #1c305733; }
+    .roomy .visual-well { padding: 14px 11px 11px; }
+    .roomy .status-pill, .roomy .version-pill { font-size: 13px; padding: 5px 10px; }
+    .roomy .thesis-title { font-size: 17px; white-space: normal; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .roomy .meta-row { margin-top: 6px; }
+    .roomy .progress-label { font-size: 12px; }
+    .roomy .prog-track { height: 10px; }
+    .roomy .milestone-card { padding: 11px 9px 11px 15px; border-radius: 13px; }
+    .roomy .milestone-sub { font-size: 13px; }
+    .roomy .milestone-main { font-size: 16px; }
+    .roomy .milestone-days { font-size: 22px; }
+    .roomy .right-col { padding-right: 7px; padding-bottom: 3px; }
+    .roomy .right-title { font-size: 20px; }
+    .roomy #syncStamp { font-size: 14px; }
+    .roomy .date-pill, .roomy .right-meta, .roomy .tele-label, .roomy .gh-msg,
+    .roomy .gh-time, .roomy .tele-sub { font-size: 13px; }
+    .roomy .tele-value { font-size: 29px; }
+    .roomy .gh-repo { font-size: 14px; }
+    .roomy .telemetry-well { padding: 12px 0; }
+    .roomy .bottom-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .roomy .ready-status { font-size: 14px; gap: 9px; padding: 3px 6px; }
+    .roomy .ready-dot { height: 9px; width: 9px; }
+    .roomy .btn-group { gap: 16px; height: var(--key-height); padding-left: 8px; }
+    .roomy .btn-group .sm-btn {
+      flex: 1; height: calc(var(--key-height) - 8px);
+      font-size: 18px; border-radius: calc(var(--r-outer) - 20px);
+    }
+    .roomy .btn-group .sm-btn::after { inset: -5px -6px; }
+    #weatherSource { display: none; }
+    .roomy #weatherSource { display: block; font-size: 11px; }
+    /* Dialog lives outside the transformed snapshot so controls retain phone-sized touch targets. */
     .drawer-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(246, 248, 251, 0.97);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: var(--r-outer);
-      padding: 14px 16px;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      z-index: 20;
-    }
-    .drawer-backdrop.open { display: flex; }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .drawer-title {
-      font-size: 14px;
-      font-weight: var(--fw-bold);
+      margin: auto;
+      width: min(420px, 94vw);
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 16px;
+      background: linear-gradient(#fff, #f5f7fa);
       color: var(--sm-text-primary);
+      font: inherit;
+      border: 1px solid #dbe0e8;
+      border-radius: 20px;
+      box-shadow: 0 6px 18px #1d2b4226;
     }
-    .drawer-close {
-      border: none;
-      background: #E5E9F0;
-      color: var(--sm-graphite);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .drawer-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 6px 0;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .drawer-backdrop::backdrop { background: #1d273753; }
+    .drawer-head, .drawer-foot, .city-row { display: flex; align-items: center; gap: 10px; }
+    .drawer-head { justify-content: space-between; }
+    .drawer-title { font-size: 18px; font-weight: var(--fw-bold); }
+    .drawer-close { background: none; border: 0; color: #545e6d; width: 44px; height: 44px; font-size: 24px; cursor: pointer; }
+    .drawer-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 8px 0 16px; }
+    .field { min-width: 0; }
     .field.full { grid-column: 1 / -1; }
-    .field label {
-      font-size: 10.5px;
-      font-weight: var(--fw-semibold);
-      color: var(--sm-text-secondary);
+    .field label, #cityHint { font-size: 14px; color: #626d7b; }
+    .field input, .field textarea, .field select {
+      display: block; min-width: 0; width: 100%; min-height: 44px; margin-top: 4px;
+      padding: 8px; border-radius: 9px; border: 1px solid #ccd2dc; background: #fff;
+      color: inherit; font: inherit; font-size: 16px; box-shadow: inset 0 1px 2px #1d294016;
     }
-    .field input, .field textarea {
-      width: 100%;
-      padding: 5px 8px;
-      border-radius: 7px;
-      border: 1px solid rgba(15, 23, 42, 0.13);
-      background: #FFFFFF;
-      font-size: 12px;
-      color: var(--sm-text-primary);
-      font-family: inherit;
-      outline: none;
-    }
-    .field input:focus, .field textarea:focus {
-      border-color: var(--sm-blue-top);
-      box-shadow: 0 0 0 2px rgba(74, 123, 208, 0.15);
-    }
-    .drawer-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
+    .field select[hidden] { display: none; }
+    .city-row button { flex-shrink: 0; }
+    #cityHint { margin-top: 6px; }
+    .provider { font-size: 12px; margin-top: 6px; color: #6b7280; }
+    .provider a { color: #3e6ec4; }
+    .drawer-foot { justify-content: flex-end; }
+    .drawer-backdrop .sm-btn { height: 44px; min-width: 72px; font-size: 16px; }
+    @media (max-width: 370px) { .drawer-body { grid-template-columns: minmax(0, 1fr); } }
     .sm-btn:active {
       box-shadow: inset 0 2px 3px rgba(15, 23, 42, 0.16);
     }
-    button:focus-visible {
+    button:focus-visible, [role="button"]:focus-visible {
       outline: 2px solid var(--sm-blue-border);
       outline-offset: 2px;
     }
@@ -741,7 +762,7 @@
             <div class="prog-fill" id="progFill"></div>
           </div>
 
-          <div class="milestone-card" id="milestoneCard" title="点击打开日历应用">
+          <div class="milestone-card" role="button" tabindex="0" id="milestoneCard" title="点击打开日历应用">
             <div class="milestone-sub" id="milestoneSub">下一里程碑 · 答辩截止</div>
             <div class="milestone-main">
               距离节点还有 <span class="milestone-days" id="countdownDays">--</span> 天
@@ -758,18 +779,19 @@
             </div>
             <div class="right-meta">
               <span class="dev-badge" id="devBadge">GITHUB LIVE</span>
-              <span id="syncStamp">实时同步</span>
+              <button id="syncStamp" title="立即更新天气" aria-label="立即更新天气">更新天气</button>
             </div>
           </div>
 
           <!-- Dual Live Telemetry Panel: Weather taps open Weather app; GitHub taps refresh -->
           <div class="telemetry-well" id="telemetryWell">
-            <div class="tele-cell" id="weatherCell" title="点击打开天气应用">
+            <div class="tele-cell" role="button" tabindex="0" id="weatherCell" title="点击打开天气应用">
               <div class="tele-label" id="weatherCity">定位中…</div>
               <div class="tele-value" id="weatherTemp">--°</div>
               <div class="tele-sub" id="weatherCond">获取实时气象</div>
+              <div class="tele-label" id="weatherSource"></div>
             </div>
-            <div class="tele-cell" id="githubCell" title="点击刷新天气与 GitHub 动态">
+            <div class="tele-cell" role="button" tabindex="0" id="githubCell" title="点击刷新天气与 GitHub 动态">
               <div class="tele-label">GitHub 最新提交</div>
               <div class="gh-repo" id="ghRepo">ZivLie01</div>
               <div class="gh-msg" id="ghMsg">正在同步动态…</div>
@@ -789,26 +811,27 @@
           </div>
         </section>
 
-        <!-- ==================== QUICK CONFIG / NOTE DRAWER ==================== -->
-        <div class="drawer-backdrop" id="configDrawer">
-          <div class="drawer-head">
-            <span class="drawer-title" id="drawerTitle">小组件配置</span>
-            <button class="drawer-close" id="drawerClose">×</button>
-          </div>
-          <div class="drawer-body" id="drawerFields"></div>
-          <div class="drawer-foot">
-            <button class="sm-btn sm-btn-secondary" id="drawerCancel" style="height:30px;min-width:56px;padding:0 12px;font-size:12px;">取消</button>
-            <button class="sm-btn sm-btn-primary" id="drawerSave" style="height:30px;min-width:56px;padding:0 14px;font-size:12px;">保存</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
 
+  <dialog class="drawer-backdrop" id="configDrawer" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <span class="drawer-title" id="drawerTitle">小组件配置</span>
+      <button class="drawer-close" id="drawerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-body" id="drawerFields"></div>
+    <div class="drawer-foot">
+      <button class="sm-btn sm-btn-secondary" id="drawerCancel">取消</button>
+      <button class="sm-btn sm-btn-primary" id="drawerSave">保存</button>
+    </div>
+  </dialog>
+
   <script>
     (function () {
       const DESIGN_WIDTH = 540;
-      const DESIGN_HEIGHT = 250;
+      const COMPACT_HEIGHT = 250;
+      const FULL_HEIGHT = 332;
       const isWidgetMode = new URLSearchParams(location.search).get('widget') === '1';
 
       // Transparent frameless mode for Android offscreen WebView (?widget=1)
@@ -839,20 +862,20 @@
       const scalerEl = document.getElementById('widgetScaler');
       const cardEl = document.getElementById('widgetCard');
       function fitCardScale() {
-        if (!scalerEl || !cardEl) return;
-        if (isWidgetMode) {
-          const vw = window.innerWidth || scalerEl.clientWidth;
-          const vh = window.innerHeight || (vw * DESIGN_HEIGHT / DESIGN_WIDTH);
-          if (!vw || !vh) return;
-          const scale = Math.min(vw / DESIGN_WIDTH, vh / DESIGN_HEIGHT);
-          scalerEl.style.width = `${DESIGN_WIDTH * scale}px`;
-          scalerEl.style.height = `${DESIGN_HEIGHT * scale}px`;
-          cardEl.style.transform = `scale(${scale})`;
-          return;
-        }
-        const w = scalerEl.clientWidth;
-        if (!w) return;
-        cardEl.style.transform = `scale(${w / DESIGN_WIDTH})`;
+        const width = isWidgetMode ? innerWidth : scalerEl.getBoundingClientRect().width;
+        if (!width) return;
+        const height = isWidgetMode
+          ? Math.max(COMPACT_HEIGHT, Math.min(FULL_HEIGHT, innerHeight * DESIGN_WIDTH / width))
+          : FULL_HEIGHT;
+        const scale = isWidgetMode ? Math.min(width / DESIGN_WIDTH, innerHeight / height)
+          : width / DESIGN_WIDTH;
+        if (isWidgetMode) scalerEl.style.width = DESIGN_WIDTH * scale + 'px';
+        scalerEl.style.height = height * scale + 'px';
+        cardEl.style.height = height + 'px';
+        cardEl.style.transform = 'scale(' + scale + ')';
+        cardEl.classList.toggle('roomy', height >= 300);
+        cardEl.style.setProperty('--key-height', isWidgetMode ? '50px' :
+          Math.min(84, Math.max(50, Math.ceil(44 / scale))) + 'px');
       }
       fitCardScale();
       if (typeof ResizeObserver !== 'undefined') {
@@ -888,6 +911,7 @@
         milestoneSub: '下一里程碑 · 答辩截止',
         targetDate: '2027-05-15',
         githubUser: 'ZivLie01',
+        weatherPlace: null,
         quickNote: ''
       };
 
@@ -897,7 +921,7 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         state = Object.assign(state, saved);
-        if (state.version === 'v1.0') state.version = defaultState.version;
+        state.version = defaultState.version;
         cache = Object.assign(cache, JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'));
       } catch (e) {}
 
@@ -941,21 +965,12 @@
 
         const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         document.getElementById('liveDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        document.getElementById('syncStamp').textContent = `同步于 ${hh}:${mm}`;
 
         if (state.quickNote && state.quickNote.trim()) {
           document.getElementById('bottomStatusText').textContent = state.quickNote.trim();
         }
       }
 
-      function renderWeather(w) {
-        if (!w) return;
-        document.getElementById('weatherCity').textContent = w.city || '本地气象';
-        document.getElementById('weatherTemp').textContent = Math.round(w.temp) + '°';
-        document.getElementById('weatherCond').textContent = w.cond || '实时气象';
-      }
 
       function renderGitHub(g) {
         if (!g) return;
@@ -964,136 +979,246 @@
         document.getElementById('ghTime').textContent = g.time ? relativeTime(g.time) : '--';
       }
 
-      /* 1. Accurate Reverse Geocoding + Open-Meteo Weather */
-      async function reverseGeocodeZh(lat, lon) {
+      // The weather app opens via Android; it does not expose the selected city.
+      const placeKey = place => place ? place.lat + ',' + place.lon : 'auto';
+      const weatherSource = document.getElementById('weatherSource');
+      const weatherCity = document.getElementById('weatherCity');
+      const weatherCond = document.getElementById('weatherCond');
+      const weatherTemp = document.getElementById('weatherTemp');
+      const syncStamp = document.getElementById('syncStamp');
+      let weatherRequest = 0;
+
+      function renderWeather(w, stale = false) {
+        if (!w) {
+          weatherCity.textContent = state.weatherPlace?.name || '自动定位';
+          weatherTemp.textContent = '--°';
+          weatherCond.textContent = stale ? '天气暂不可用' : '更新中…';
+          weatherSource.textContent = '';
+          syncStamp.textContent = stale ? '点此重试' : '天气更新中…';
+          return;
+        }
+        weatherCity.textContent = w.city;
+        weatherTemp.textContent = Math.round(w.temp) + '°';
+        weatherCond.textContent = w.cond;
+        weatherSource.textContent = w.source;
+        syncStamp.textContent = stale ? '缓存 · 点此重试' : '';
+        if (!stale && w.source === 'IP 估算' && !cardEl.classList.contains('roomy')) {
+          syncStamp.textContent = w.source;
+        }
+      }
+
+      async function json(url, timeout = 6000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
         try {
-          const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh-Hans`;
-          const res = await fetch(url);
-          if (res.ok) {
-            const data = await res.json();
-            const name = data.city || data.locality || data.principalSubdivision;
-            if (name && name.trim()) return name.replace(/市$/, '');
-          }
-        } catch (e) {}
-        return null;
+          const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return await response.json();
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
-      async function fetchWeatherByCoords(lat, lon, cityLabel) {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Weather API failed');
-        const data = await res.json();
-        const cur = data.current || {};
-        const w = {
-          city: cityLabel || '本地气象',
-          temp: cur.temperature_2m,
-          cond: WMO_MAP[cur.weather_code] || '多云',
-          ts: Date.now()
+      async function locate() {
+        if (state.weatherPlace) return { ...state.weatherPlace, source: '固定城市' };
+        if (navigator.geolocation) {
+          try {
+            const position = await new Promise((resolve,reject) =>
+              navigator.geolocation.getCurrentPosition(resolve, reject,
+                { timeout: isWidgetMode ? 1200 : 5000, maximumAge: 60000 }));
+            return { lat: position.coords.latitude, lon: position.coords.longitude, source: '设备定位' };
+          } catch { /* Permission denied or device location unavailable. */ }
+        }
+        const geo = await json('https://get.geojs.io/v1/ip/geo.json');
+        return { lat: Number(geo.latitude), lon: Number(geo.longitude),
+          fallback: geo.city || geo.region, source: 'IP 估算' };
+      }
+
+      async function reverseCity(coords) {
+        try {
+          const data = await json('https://api.bigdatacloud.net/data/reverse-geocode-client?' +
+            coords + '&localityLanguage=zh-Hans', 1600);
+          return (data.city || data.locality || data.principalSubdivision || '').replace(/市$/, '');
+        } catch { return ''; }
+      }
+
+      async function loadWeather() {
+        const request = ++weatherRequest;
+        const key = placeKey(state.weatherPlace);
+        if (cache.weather?.key !== key) cache.weather = null;
+        if (!cache.weather) renderWeather(null);
+        else renderWeather(cache.weather, true);
+        try {
+          const place = await locate();
+          if (request !== weatherRequest) return;
+          if (!Number.isFinite(place.lat) || !Number.isFinite(place.lon)) throw new Error('Missing coordinates');
+          const coords = new URLSearchParams({ latitude:place.lat, longitude:place.lon }).toString();
+          const [city, data] = await Promise.all([
+            place.name || reverseCity(coords),
+            json('https://api.open-meteo.com/v1/forecast?' + coords + '&current=temperature_2m,weather_code&timezone=auto')
+          ]);
+          if (request !== weatherRequest) return;
+          const cur = data.current;
+          if (!Number.isFinite(cur?.temperature_2m)) throw new Error('Missing temperature');
+          const w = {
+            key, source:place.source, city:city || place.fallback || place.source, temp:cur.temperature_2m,
+            cond:WMO_MAP[cur.weather_code] || '天气未知', ts:Date.now()
+          };
+          cache.weather = w;
+          saveCache();
+          renderWeather(w);
+        } catch {
+          if (request === weatherRequest) renderWeather(cache.weather, true);
+        }
+      }
+
+      function initCityPicker() {
+        const input = document.getElementById('cityQuery');
+        const results = document.getElementById('citySelect');
+        const hint = document.getElementById('cityHint');
+        const search = document.getElementById('citySearch');
+        const auto = document.getElementById('cityAuto');
+        let serial = 0;
+        const mode = () => {
+          hint.textContent = input.value ? '已固定城市。可搜索其他城市或恢复定位。'
+            : '优先使用设备定位，无法定位时使用 IP 估算。';
         };
-        cache.weather = w;
-        saveCache();
-        renderWeather(w);
-      }
-
-      async function fetchWeatherByIP() {
-        const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
-        if (!res.ok) throw new Error('IP Geo failed');
-        const geo = await res.json();
-        const zhCity = await reverseGeocodeZh(geo.latitude, geo.longitude);
-        const city = zhCity || geo.city || geo.region || '本地气象';
-        await fetchWeatherByCoords(geo.latitude, geo.longitude, city);
-      }
-
-      function loadWeather() {
-        return new Promise((resolve) => {
-          const done = () => resolve();
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              async (pos) => {
-                try {
-                  const zhCity = await reverseGeocodeZh(pos.coords.latitude, pos.coords.longitude);
-                  await fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, zhCity || '本地气象');
-                } catch (e) {
-                  await fetchWeatherByIP().catch(() => {});
-                }
-                done();
-              },
-              async () => {
-                await fetchWeatherByIP().catch(() => {
-                  if (!cache.weather) document.getElementById('weatherCond').textContent = '定位受限';
-                });
-                done();
-              },
-              { timeout: 4500, maximumAge: 600000 }
-            );
-          } else {
-            fetchWeatherByIP().catch(() => {}).finally(done);
+        input.value = state.weatherPlace?.name || '';
+        mode();
+        input.oninput = () => {
+          serial++;
+          results.hidden = true;
+          results.replaceChildren();
+          search.disabled = false;
+          if (input.value.trim()) hint.textContent = '请搜索并选择匹配城市。';
+          else mode();
+        };
+        auto.onclick = () => {
+          input.value = '';
+          input.oninput();
+        };
+        search.onclick = async () => {
+          const q = input.value.trim().replace(/市$/, '');
+          if (!q) { input.focus(); return; }
+          const id = ++serial;
+          search.disabled = true;
+          hint.textContent = '正在查询城市…';
+          try {
+            const data = await json('https://geocoding-api.open-meteo.com/v1/search?' +
+              new URLSearchParams({ name:q, count:8, language:'zh', format:'json' }));
+            if (id !== serial) return;
+            results.replaceChildren();
+            for (const city of data.results || []) {
+              const label = [city.name,city.admin1,city.country].filter(Boolean).join(' · ');
+              const place = { name:city.name, lat:city.latitude, lon:city.longitude };
+              results.add(new Option(label, JSON.stringify(place)));
+            }
+            results.hidden = !results.length;
+            hint.textContent = results.length ? '确认地区后保存。' : '未找到城市，请尝试其他名称。';
+          } catch {
+            if (id === serial) hint.textContent = '查询失败，请检查网络后重试。';
+          } finally {
+            if (id === serial) search.disabled = false;
           }
-        });
+        };
+        input.onkeydown = event => {
+          if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            search.click();
+          }
+        };
+        return () => {
+          if (!input.value.trim()) return null;
+          if (!results.hidden && results.value) return JSON.parse(results.value);
+          if (input.value.trim() === state.weatherPlace?.name) return state.weatherPlace;
+          if (!search.disabled) hint.textContent = '请先点“搜索”确认城市，再保存。';
+          input.focus();
+          return undefined;
+        };
       }
 
       /* 2. Real-Time GitHub Latest Push: repos?sort=pushed -> /commits?per_page=1 */
+      let githubRequest = 0;
       async function loadGitHub() {
+        const request = ++githubRequest;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 9000);
+        const fetchGitHub = url => fetch(url, { signal: controller.signal });
         const user = encodeURIComponent(state.githubUser || 'ZivLie01');
         try {
-          const repoRes = await fetch(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=1`);
-          if (repoRes.ok) {
-            const repos = await repoRes.json();
-            if (Array.isArray(repos) && repos.length > 0) {
-              const r = repos[0];
-              let commitMsg = r.description || (r.language ? `${r.language} 仓库已更新` : '仓库近期有更新');
-              let commitTime = r.pushed_at;
-              try {
-                const cRes = await fetch(`https://api.github.com/repos/${user}/${encodeURIComponent(r.name)}/commits?per_page=1`);
-                if (cRes.ok) {
-                  const commits = await cRes.json();
-                  if (Array.isArray(commits) && commits.length > 0) {
-                    const c = commits[0];
-                    if (c.commit && c.commit.message) {
-                      commitMsg = c.commit.message.split('\n')[0];
-                    }
-                    if (c.commit && c.commit.author && c.commit.author.date) {
-                      commitTime = c.commit.author.date;
-                    }
+          const repoRes = await fetchGitHub(`https://api.github.com/users/${user}/repos?sort=pushed&per_page=1`);
+          if (!repoRes.ok) throw new Error('GitHub unavailable');
+          if (request !== githubRequest) return;
+          const repos = await repoRes.json();
+          if (Array.isArray(repos) && repos.length > 0) {
+            const r = repos[0];
+            let commitMsg = r.description || (r.language ? `${r.language} 仓库已更新` : '仓库近期有更新');
+            let commitTime = r.pushed_at;
+            try {
+              const cRes = await fetchGitHub(`https://api.github.com/repos/${user}/${encodeURIComponent(r.name)}/commits?per_page=1`);
+              if (cRes.ok) {
+                const commits = await cRes.json();
+                if (Array.isArray(commits) && commits.length > 0) {
+                  const c = commits[0];
+                  if (c.commit && c.commit.message) {
+                    commitMsg = c.commit.message.split('\n')[0];
+                  }
+                  if (c.commit && c.commit.author && c.commit.author.date) {
+                    commitTime = c.commit.author.date;
                   }
                 }
-              } catch (e) {}
-              const g = { repo: r.name, msg: commitMsg, time: commitTime };
-              cache.github = g;
-              saveCache();
-              renderGitHub(g);
-              return;
-            }
+              }
+            } catch (e) {}
+            if (request !== githubRequest) return;
+            const g = { user, repo: r.name, msg: commitMsg, time: commitTime };
+            cache.github = g;
+            saveCache();
+            renderGitHub(g);
+            return;
+          }
+          if (request === githubRequest) {
+            cache.github = null;
+            saveCache();
+            renderGitHub({ repo: state.githubUser, msg: '暂无公开仓库' });
           }
         } catch (e) {
-          if (!cache.github) {
-            document.getElementById('ghMsg').textContent = '离线或请求受限';
+          if (request !== githubRequest) return;
+          if (cache.github) {
+            renderGitHub(cache.github);
+            document.getElementById('ghTime').textContent = '缓存 · ' + relativeTime(cache.github.time);
+          } else {
+            renderGitHub({ repo: state.githubUser, msg: '离线或请求受限' });
           }
+        } finally {
+          clearTimeout(timeout);
         }
       }
 
       /* 3. Authentic Battery: prefer Android Native BatteryManager bridge over WebView getBattery() */
+      let batteryWatcher;
+      function showBattery(level, charging) {
+        document.getElementById('bottomStatus').classList.toggle('charging', Boolean(charging));
+        if (!state.quickNote?.trim()) {
+          document.getElementById('bottomStatusText').textContent =
+            (charging ? '充电中 ' : '电量 ') + Math.round(level) + '% · 就绪';
+        }
+      }
       function loadBattery() {
-        if (state.quickNote && state.quickNote.trim()) return;
         if (window.SmartisanWidget && typeof window.SmartisanWidget.getBatteryJson === 'function') {
           try {
             const b = JSON.parse(window.SmartisanWidget.getBatteryJson());
             if (b && typeof b.level === 'number' && b.level >= 0) {
-              document.getElementById('bottomStatusText').textContent =
-                (b.charging ? '充电中 ' : '电量 ') + Math.round(b.level) + '% · 就绪';
+              showBattery(b.level, b.charging);
               return;
             }
           } catch (e) {}
         }
         if (navigator.getBattery) {
+          if (batteryWatcher) return batteryWatcher();
           navigator.getBattery().then((bat) => {
-            function apply() {
-              if (!state.quickNote || !state.quickNote.trim()) {
-                const pct = Math.round(bat.level * 100);
-                document.getElementById('bottomStatusText').textContent =
-                  (bat.charging ? '充电中 ' : '电量 ') + pct + '% · 就绪';
-              }
-            }
+            if (batteryWatcher) return;
+            const apply = () => showBattery(bat.level * 100, bat.charging);
+            batteryWatcher = apply;
             apply();
             bat.addEventListener('levelchange', apply);
             bat.addEventListener('chargingchange', apply);
@@ -1106,45 +1231,65 @@
       const drawerTitle = document.getElementById('drawerTitle');
       const drawerFields = document.getElementById('drawerFields');
       let currentMode = null;
+      let selectedPlace;
+      document.getElementById('syncStamp').onclick = loadWeather;
 
       function openConfigDrawer() {
         currentMode = 'config';
-        drawerTitle.textContent = '自定义卡片与接口参数';
+        drawerTitle.textContent = '小组件设置';
         drawerFields.innerHTML = `
-          <div class="field">
-            <label>主任务标题</label>
-            <input id="fThesis" value="${state.thesisTitle}" />
+          <div class="field full">
+            <label for="fThesis">主任务标题</label>
+            <input id="fThesis" />
           </div>
           <div class="field">
-            <label>完成进度 (0-100)</label>
-            <input id="fProg" type="number" min="0" max="100" value="${state.progress}" />
+            <label for="fProg">完成进度 (0-100)</label>
+            <input id="fProg" type="number" min="0" max="100" />
           </div>
           <div class="field">
-            <label>GitHub 用户名</label>
-            <input id="fGhUser" value="${state.githubUser}" />
+            <label for="fDate">倒计时目标日期</label>
+            <input id="fDate" type="date" />
           </div>
-          <div class="field">
-            <label>倒计时目标日期</label>
-            <input id="fDate" type="date" value="${state.targetDate}" />
+          <div class="field full">
+            <label for="fGhUser">GitHub 用户名</label>
+            <input id="fGhUser" />
+          </div>
+          <div class="field full">
+            <label for="cityQuery">天气城市</label>
+            <div class="city-row">
+              <input id="cityQuery" placeholder="如广州" autocomplete="off" />
+              <button class="sm-btn sm-btn-secondary" id="citySearch">搜索</button>
+              <button class="sm-btn sm-btn-secondary" id="cityAuto">自动</button>
+            </div>
+            <select id="citySelect" aria-label="匹配城市" hidden></select>
+            <p id="cityHint" role="status"></p>
+            <p class="provider">天气与城市搜索由 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 提供</p>
           </div>
         `;
-        drawer.classList.add('open');
+        // Keep user text out of the HTML parser, including quotes in task names.
+        document.getElementById('fThesis').value = state.thesisTitle;
+        document.getElementById('fProg').value = state.progress;
+        document.getElementById('fGhUser').value = state.githubUser;
+        document.getElementById('fDate').value = state.targetDate;
+        selectedPlace = initCityPicker();
+        drawer.showModal();
       }
 
       function openNoteDrawer() {
         currentMode = 'note';
-        drawerTitle.textContent = '闪念速记（显示在右下角状态栏）';
+        drawerTitle.textContent = '闪念速记';
         drawerFields.innerHTML = `
           <div class="field full">
-            <label>留空则自动显示真实手机电量</label>
-            <textarea id="fNote" rows="3" placeholder="记下此刻的想法或下一步开发任务...">${state.quickNote}</textarea>
+            <label for="fNote">留空则自动显示真实手机电量</label>
+            <textarea id="fNote" rows="3" placeholder="记下此刻的想法或下一步开发任务..."></textarea>
           </div>
         `;
-        drawer.classList.add('open');
+        document.getElementById('fNote').value = state.quickNote;
+        drawer.showModal();
       }
 
       function closeDrawer() {
-        drawer.classList.remove('open');
+        drawer.close();
         currentMode = null;
       }
 
@@ -1159,6 +1304,15 @@
       document.getElementById('btnNote').addEventListener('click', openNoteDrawer);
       document.getElementById('drawerClose').addEventListener('click', closeDrawer);
       document.getElementById('drawerCancel').addEventListener('click', closeDrawer);
+
+      for (const target of cardEl.querySelectorAll('[role="button"]')) {
+        target.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            target.click();
+          }
+        });
+      }
 
       // Tap bottom-left countdown milestone -> jump to user's Calendar app (in Android) or open config (in browser)
       document.getElementById('milestoneCard').addEventListener('click', () => {
@@ -1187,12 +1341,26 @@
 
       document.getElementById('drawerSave').addEventListener('click', () => {
         if (currentMode === 'config') {
+          const place = selectedPlace();
+          if (place === undefined) return;
+          const changed = placeKey(place) !== placeKey(state.weatherPlace);
+          state.weatherPlace = place;
+          if (changed) {
+            cache.weather = null;
+            saveCache();
+            loadWeather();
+          }
           const prevUser = state.githubUser;
           state.thesisTitle = document.getElementById('fThesis').value.trim() || defaultState.thesisTitle;
           state.progress = Math.max(0, Math.min(100, parseInt(document.getElementById('fProg').value, 10) || 0));
           state.githubUser = document.getElementById('fGhUser').value.trim() || 'ZivLie01';
           state.targetDate = document.getElementById('fDate').value || defaultState.targetDate;
-          if (state.githubUser !== prevUser) loadGitHub();
+          if (state.githubUser !== prevUser) {
+            cache.github = null;
+            saveCache();
+            renderGitHub({ repo: state.githubUser, msg: '正在同步动态…' });
+            loadGitHub();
+          }
         } else if (currentMode === 'note') {
           state.quickNote = document.getElementById('fNote').value.trim();
           if (!state.quickNote) {
@@ -1207,8 +1375,8 @@
 
       // Initial render (instant from cache, then live fetch)
       renderStatic();
-      if (cache.weather) renderWeather(cache.weather);
-      if (cache.github) renderGitHub(cache.github);
+      if (cache.github && cache.github.user !== encodeURIComponent(state.githubUser)) cache.github = null;
+      renderGitHub(cache.github || { repo: state.githubUser, msg: '正在同步动态…' });
 
       function notifyNativeReady() {
         if (window.SmartisanWidget && typeof window.SmartisanWidget.onReady === 'function') {
@@ -1231,8 +1399,13 @@
       }
 
       // Auto-refresh intervals
-      setInterval(renderStatic, 30000);
-      setInterval(() => { loadWeather(); loadGitHub(); loadBattery(); }, 15 * 60 * 1000);
+      if (!isWidgetMode) {
+        setInterval(() => { renderStatic(); loadBattery(); }, 30000);
+        setInterval(() => { loadWeather(); loadGitHub(); }, 15 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) { renderStatic(); loadBattery(); loadWeather(); }
+        });
+      }
     })();
   </script>
 </body>

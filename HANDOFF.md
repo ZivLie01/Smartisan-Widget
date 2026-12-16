@@ -3,16 +3,16 @@
 ## 一、 当前状态
 
 - 最新提交见 git log -1
-- **Android 版本号**：`1.0.1`（`versionCode = 2`），最新可安装 Debug APK 位于 `android/app/build/outputs/apk/debug/app-debug.apk`（`18.60 MB`，`BUILD SUCCESSFUL` 零告警）。
+- **Android 基线**：构建配置为 1.0.2（versionCode 3）。本轮只修改网页与文档，未重新打包。
 - **GitHub Pages 线上状态**：已上线并验证 `HTTP 200`
   - 预览地址：`https://zivlie01.github.io/Smartisan-Widget/`
   - 安卓离屏渲染地址：`https://zivlie01.github.io/Smartisan-Widget/?widget=1`
 
 ### 已完成模块
 1. **Web 小组件（`index.html`）**：
-   - Smartisan OS 7.0–8.0 陶瓷白轻拟物 4×2 仪表盘卡片（`684×312` 等比缩放）；
-   - 自托管两级 `MiSansGoogleFlex-VF-CenteredColon-85` 可变字体（`1.32 MB` 常用字首屏子集 + `11.37 MB` 全量按需兜底）；
-   - 自动定位气象（浏览器定位 → IP 降级 → Open-Meteo）、`ZivLie01` GitHub 公开动态、电量读取、`localStorage` 状态/进度/倒计时/速记持久化；
+   - Smartisan OS 7.0–8.0 陶瓷白轻拟物仪表盘卡片（540×250 至 540×332 自适应）；
+   - 自托管 OPPO Serif 双层可变字体，MiSans 后备。
+   - 天气可固定城市，也可自动定位（设备定位 → IP 估算 → Open-Meteo）、`ZivLie01` GitHub 公开动态、电量读取、`localStorage` 状态/进度/倒计时/速记持久化；
    - 支持 `?widget=1` 透明双向自适应模式与 `window.SmartisanWidget?.onReady()` 原生就绪回调。
 2. **Android 外壳 App（`android/`）**：
    - `SmartisanWidgetsApp`：启动前启用 `WebView.enableSlowWholeDocumentDraw()`；
@@ -21,7 +21,7 @@
    - `SmartisanWidgetProvider` & `WidgetRefreshWorker`：4×2 默认尺寸、缩放重绘、WorkManager 定时/即时刷新；
    - `WidgetViewerActivity`：点击桌面卡片弹出真实 WebView 交互页（共享 `localStorage`），离开页面（`onPause`）立刻重绘同步桌面；
    - `MainActivity`：Smartisan 轻拟物管理首页，支持一键固定到桌面、修改默认源、查看桌面快照、单独重绘与导入本地 `.html`。
-3. **当前 App 图标（`v1.0.1`）**：
+3. **当前 App 图标**：
    - 折尺 W，朱红烤漆、银色铆钉、透明异形轮廓。SVG 内嵌透明位图，预览见 android/art/icon_preview.png。
 
 ---
@@ -56,7 +56,7 @@ window.SmartisanWidget?.getBatteryJson?.();  // 返回真实手机电量 JSON: {
 window.SmartisanWidget?.openCalendar?.();    // 跳转用户自定义的日历应用（默认自动识别 Google/系统日历）
 window.SmartisanWidget?.openWeather?.();     // 跳转用户自定义的天气应用（默认自动识别系统/已安装天气）
 ```
-- `index.html` 当前标准画布为 `540 × 250`（外圆角 `36px` / 内凹圆角 `24px`，附经典 Smartisan 细白竖条纹）。
+- 四张卡片均以 540px 为设计宽度。普通预览高 332px。快照高度取 540 × 视口高 / 视口宽，限制在 250–332px，然后双向等比居中。300px 起进入宽松布局。外圆角 36px，内槽圆角 24px。
 - 桌面 `widget_smartisan.xml` 叠加了对应比例的透明热区（左下角 `46% × 34%` 直达日历、右中左 `54% × 43% × 40%` 直达天气）。
 
 ### 3. 本地持久化与字体资源
@@ -92,8 +92,18 @@ window.SmartisanWidget?.openWeather?.();     // 跳转用户自定义的天气�
 
 ## 五、 给 Antigravity 的待处理原生需求（GPT 6.3 填写区）
 
-- （当前无待处理后端/原生改动；如需新增 Bridge 接口或原生能力，请在此按条列出）
+- 建议按源决定日历和天气热区。当前 SmartisanWidgetProvider 对所有来源固定两处热区，清单、打卡和世界时钟应整卡打开交互页。当前可点卡片顶部进入。
+- 未发现运行时申请粗略位置的代码。建议在用户选择自动定位时由前台按需请求权限。原生截图兜底为 2400ms，慢网可能先截取缓存或等待状态。天气跳转与城市同步互相独立。
+- 时间组件使用快照，原生周期更新不能逐分钟走时。若需要桌面时钟实时更新，需另行实现原生时钟渲染。
 
 ## 六、前端交互
 
-- index.html 仅调整按压内阴影、键盘焦点及减少动态效果偏好。原生契约无变化。
+- 首页设置与速记改用独立的对话框。宽松布局的按钮沿用同心圆角，热区扩展到可见按钮以外。充电和已充满时显示发光绿点。
+
+## 七、2026-12-17 组件扩展
+
+- 已发布 3c17e18，`widgets/index.html` 提供清单和打卡。改版首页与世界时钟仅供本地验收。可直接导入 `widgets/tasks.html`、`widgets/habits.html`、`widgets/world-clock.html`，每个文件内嵌样式和脚本，离线使用系统字体。新组件的 localStorage 键按组件名和 URL 路径区分，快照参数不影响读取。同一在线 URL 的多个实例共享数据。
+- 主卡保留原存储键，增加 weatherPlace。设置中搜城市、选地区后保存，点“自动”再保存可恢复定位。移除天气更新时间。点 GitHub 区可同时刷新天气，回前台重取天气和电量。IP 位置与缓存会标明来源。
+- 锤子天气 v0.6.6 的公开清单和客户端中未发现读取所选城市的跨应用接口。小组件继续使用 Open-Meteo，不能保证与锤子天气的数值一致。
+- Chromium 已检查宽窄视口、透明快照与就绪回调、保存重载、跨年与夏令时、断网缓存、城市切换竞态和模拟原生电量。仍需 Android 真机验收桌面尺寸、热区与定位授权。
+- 世界时钟参考基于坚果 R2 时钟 7.1.1 的 [SmartisanClock-Revived](https://github.com/Mangi-11/SmartisanClock-Revived) 城市列表，自绘日夜表盘，按城市显示当地时间和相对本地时差。

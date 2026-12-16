@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界时钟 · Smartisan Widgets</title>
+<script>
+  if (location.hostname === 'appassets.androidplatform.net') document.documentElement.classList.add('offline');
+  if (new URLSearchParams(location.search).get('widget') === '1') {
+    document.documentElement.classList.add('snapshot');
+  }
+</script>
+<style>
+@font-face{font-family:OPPOSerif;src:url(../fonts/OPPO-Serif-VF-fast.woff2);font-weight:150 700;font-display:swap}
+@font-face{font-family:OPPOSerifFull;src:url(../fonts/OPPO-Serif-VF.woff2);font-weight:150 700;font-display:swap}
+@font-face{font-family:MiSansGoogleFlex;src:url(../fonts/MiSansGoogleFlex-VF-CenteredColon-85-fast.woff2);font-weight:100 900;font-display:swap}
+* { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent }
+body {
+  min-height:100vh; min-height:100dvh; padding:12px;
+  display:grid; place-items:center;
+  font:420 16px/1.4 OPPOSerif, OPPOSerifFull, MiSansGoogleFlex, "Noto Serif CJK SC", serif;
+  color:#292e36; font-variant-numeric:tabular-nums;
+  background:repeating-linear-gradient(90deg,#f5f6f8 0 2px,#eceef2 2px 4px);
+}
+.widget-scaler { position:relative; width:min(100%,540px); aspect-ratio:540/332; min-width:0 }
+main {
+  position:absolute; left:0; top:0; transform-origin:top left;
+  width:540px; height:332px; padding:12px; border-radius:36px; overflow:hidden;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,#c8d1dd24 3px 5px),linear-gradient(white,#f9fbfd);
+  box-shadow:inset 0 0 0 1px #162d451c, inset 0 2px white, 0 3px 5px #18315010, 0 10px 20px #1831500c;
+  user-select:none;
+}
+.snapshot, .snapshot body { background:transparent; width:100%; height:100%; min-height:0; overflow:hidden; padding:0 }
+.snapshot main { box-shadow:inset 0 0 0 1px #162d451c, inset 0 2px white }
+body { grid-template-columns:minmax(0,1fr) }
+button, input, select { color:inherit; font:inherit }
+button { cursor:pointer; background:none; border:none; padding:0; touch-action:manipulation }
+button:active { transform:translateY(1px); filter:brightness(.94) }
+:focus-visible { outline:2px solid #5284da; outline-offset:1px }
+button:disabled { opacity:.38; cursor:default }
+h1 { font-size:22px; font-weight:630; letter-spacing:1px }
+.muted { color:#6b7280; font-size:14px }
+.ellipsis { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+.key {
+  min-height:36px; padding:0 16px; border-radius:9px; font-size:15px; font-weight:520;
+  border:1px solid #cdd2db; background:linear-gradient(#fff,#eff1f5);
+  box-shadow:inset 0 1px #ffffffbd,0 1px 2px #1d212915
+}
+.primary {
+  background:linear-gradient(#5284da,#3e6ec4); color:white; border-color:#3560ae;
+  box-shadow:inset 0 1px #ffffff48,0 2px 3px #3560ae26
+}
+.key:active { box-shadow:inset 0 2px 3px #18223a33 }
+.well { border-radius:24px; background:linear-gradient(#eef2f7,#f7f9fc);
+  box-shadow:inset 0 1px 4px #22375024, inset 0 0 0 1px #25324616,0 1px white }
+.offline body { font-family:"OPPO Serif", "MiSans", "Noto Serif CJK SC", serif }
+dialog {
+  width:min(350px,92vw); margin:auto; padding:18px; color:#292e36; border:1px solid #dbe0e8;
+  border-radius:18px; background:linear-gradient(white,#f7f9fc); box-shadow:0 6px 18px #19243522;
+  max-height:92vh; max-height:92dvh; overflow:auto;
+}
+dialog::backdrop { background:#1a202c50 }
+dialog h2 { font-size:19px; font-weight:630; margin-bottom:12px }
+dialog label { display:block; margin:10px 0; color:#636c78; font-size:14px }
+input, select {
+  background:#fff; border:1px solid #cdd2db; border-radius:9px; box-shadow:inset 0 1px 3px #25324610;
+  width:100%; color:#292e36; font-size:16px; padding:9px; margin-top:4px
+}
+footer { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:16px }
+footer .key { min-height:40px }
+#warning { position:fixed; bottom:10px; color:#a6281f; background:#fff; padding:6px 12px; border-radius:8px }
+main {
+  padding:0;
+  display:grid;
+  grid-template-rows:46px 1fr;
+  background:linear-gradient(#fff,#f9f9fa);
+}
+header {
+  position:relative;
+  display:grid;
+  place-items:center;
+  box-shadow:0 2px 7px #25283216;
+  color:#616161;
+}
+h1 { font-size:20px; letter-spacing:0 }
+#choose {
+  position:absolute; right:12px; top:0; height:100%; width:76px;
+  color:#555; font-size:16px; font-weight:520
+}
+section { display:grid; grid-template-rows:repeat(3,1fr) }
+.city {
+  display:grid; align-items:center; grid-template-columns:1fr auto 1fr;
+  padding:0 30px; color:#4c4c4c;
+}
+.city+.city { border-top:1px solid #dedede; box-shadow:inset 0 1px #fff }
+.city:active { background:#ededed; transform:none; filter:none }
+.city-name { text-align:left; font-size:21px; font-weight:630 }
+.info { display:grid; justify-items:end; line-height:1.23 }
+time { color:#d5544b; font-size:24px; font-weight:630 }
+.relative { font-size:14px; color:#777; margin-top:2px }
+.delta:not(:empty) { margin-right:8px; padding-right:8px; border-right:1px solid #ccc }
+.bezel {
+  width:57px; height:57px; padding:3px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px #1e202540, 0 0 0 1px #272c3112;
+}
+.dial {
+  display:block; width:100%; height:100%; border-radius:50%; color:#626262;
+  background:linear-gradient(#fff,#eee 70%,#fdfdfd);
+  box-shadow:inset 0 1px 2px #1b1b1b38, inset 0 0 0 1px #21212112;
+}
+.night .dial { color:#fff; background:linear-gradient(#565656,#646464); box-shadow:inset 0 2px 4px #1616164f }
+.hand { stroke:currentColor; stroke-linecap:round; filter:drop-shadow(0 1px 1px #24242450) }
+.second { stroke:#d54d44; stroke-width:2 }
+.pin { fill:currentColor }
+main.roomy { grid-template-rows:56px 1fr }
+.roomy #choose { font-size:18px }
+.roomy .city { padding:0 34px }
+.roomy .city-name { font-size:24px }
+.roomy time { font-size:28px }
+.roomy .relative { font-size:16px }
+.roomy .bezel { width:72px; height:72px; padding:4px }
+.roomy h1 { font-size:25px }
+.roomy .muted { font-size:16px }
+.roomy .key { font-size:18px }
+.key:disabled, button:disabled:active { transform:none }
+</style>
+</head>
+<body>
+<div class="widget-scaler">
+  <main aria-label="世界时钟">
+    <header>
+      <h1>世界时钟</h1>
+      <button id="choose">编辑</button>
+    </header>
+    <section aria-label="城市时间"></section>
+  </main>
+</div>
+<dialog aria-labelledby="editorTitle">
+  <form>
+    <h2 id="editorTitle">选择城市</h2>
+    <label>左侧时钟<select></select></label>
+    <label>中间时钟<select></select></label>
+    <label>右侧时钟<select></select></label>
+    <footer>
+      <button class="key" type="button" id="cancel">取消</button>
+      <button class="key primary" type="submit">保存</button>
+    </footer>
+  </form>
+</dialog>
+<p role="alert" hidden id="warning">本次修改未保存，请检查设备存储权限</p>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const snapshot = document.documentElement.classList.contains('snapshot');
+const scaler = $('.widget-scaler');
+const card = $('main');
+function fit() {
+  const width = snapshot ? innerWidth : Math.min(540, document.body.clientWidth - 24);
+  if (width <= 0) return;
+  const height = snapshot ? Math.min(332, Math.max(250, innerHeight * 540 / width)) : 332;
+  const scale = snapshot ? Math.min(width / 540, innerHeight / height) : width / 540;
+  scaler.style.width = 540 * scale + 'px';
+  scaler.style.height = height * scale + 'px';
+  card.style.height = height + 'px';
+  card.classList.toggle('roomy', height >= 300);
+  card.style.transform = 'scale(' + scale + ')';
+}
+fit();
+if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+window.addEventListener('resize', fit);
+
+const editor = $('dialog');
+$('#cancel').onclick = () => editor.close();
+// The native viewer and snapshot share the same file path. Exclude ?widget=1.
+const key = 'smartisan.world-clock.v1:' + location.pathname;
+function read(fallback) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (valid(saved)) return saved;
+  } catch {}
+  return fallback;
+}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    $('#warning').hidden = true;
+  } catch {
+    $('#warning').hidden = false;
+  }
+  render();
+}
+const cities = {
+  'Asia/Shanghai':'北京', 'Asia/Hong_Kong':'香港', 'Asia/Taipei':'台北', 'Asia/Tokyo':'东京',
+  'Asia/Seoul':'首尔', 'Asia/Singapore':'新加坡', 'Asia/Bangkok':'曼谷', 'Asia/Kolkata':'新德里',
+  'Asia/Dubai':'迪拜', 'Australia/Sydney':'悉尼', 'Pacific/Auckland':'奥克兰',
+  'Europe/London':'伦敦', 'Europe/Paris':'巴黎', 'Europe/Berlin':'柏林',
+  'Europe/Moscow':'莫斯科', 'Africa/Cairo':'开罗', 'Africa/Johannesburg':'约翰内斯堡',
+  'America/New_York':'纽约', 'America/Toronto':'多伦多', 'America/Chicago':'芝加哥',
+  'America/Denver':'丹佛', 'America/Los_Angeles':'洛杉矶', 'America/Vancouver':'温哥华',
+  'America/Sao_Paulo':'圣保罗', 'Pacific/Honolulu':'檀香山'
+};
+function valid(v) {
+  return Array.isArray(v) && v.length === 3 && v.every(zone => Object.prototype.hasOwnProperty.call(cities, zone));
+}
+let state = read(['Asia/Shanghai','Europe/London','America/New_York']);
+const selectors = Array.from(document.querySelectorAll('select'));
+for (const select of selectors) {
+  for (const [zone,name] of Object.entries(cities)) select.add(new Option(name,zone));
+}
+function choose(index) {
+  selectors.forEach((select,i) => { select.value = state[i]; });
+  editor.showModal();
+  selectors[index].focus();
+}
+$('#choose').onclick = () => choose(0);
+$('form').onsubmit = event => {
+  event.preventDefault();
+  state = selectors.map(select => select.value);
+  editor.close();
+  save();
+};
+
+// Day/night clock rows follow the original Smartisan list layout.
+const clocks = selectors.map((_,i) => {
+  const city = document.createElement('button');
+  city.className = 'city';
+  city.innerHTML = `<span class="city-name"></span>
+    <span class="bezel"><svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="hour hand" d="M50 51V24" stroke-width="7"/>
+      <path class="minute hand" d="M50 51V11" stroke-width="5"/>
+      <circle class="pin" cx="50" cy="50" r="6"/>
+      <path class="second" d="M50 58V6"/>
+      <circle cx="50" cy="50" r="2.7" fill="#d54d44"/>
+    </svg></span>
+    <span class="info"><time></time>
+      <span class="relative"><span class="delta"></span><span class="offset"></span></span>
+    </span>`;
+  city.onclick = () => choose(i);
+  $('section').append(city);
+  return city;
+});
+function offsetLabel(minutes) {
+  if (!minutes) return '与本地相同';
+  const abs = Math.abs(minutes);
+  const h = Math.floor(abs/60);
+  const m = abs%60;
+  return (minutes > 0 ? '快 ' : '慢 ') + (h ? h + ' 小时' : '') + (m ? ' ' + m + ' 分' : '');
+}
+const formats = new Map();
+function render() {
+  const now = new Date();
+  const localDay = Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const localMinutes = now.getHours()*60 + now.getMinutes();
+  state.forEach((zone,i) => {
+    if (!formats.has(zone)) {
+      formats.set(zone,new Intl.DateTimeFormat('en-GB',{
+        timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit',
+        hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+      }));
+    }
+    const parts = {};
+    for (const p of formats.get(zone).formatToParts(now)) parts[p.type] = p.value;
+    const {year,month,day,hour,minute} = parts;
+    const diff = (Date.UTC(year,month-1,day) - localDay) / 86400000;
+    const offset = diff*1440 + hour*60 + Number(minute) - localMinutes;
+    const city = clocks[i];
+    city.classList.toggle('night', +hour < 6 || +hour >= 18);
+    city.querySelector('.city-name').textContent = cities[zone];
+    city.querySelector('time').textContent = hour + ':' + minute;
+    city.querySelector('.delta').textContent = !offset ? '' : diff < 0 ? '昨天' : diff > 0 ? '明天' : '今天';
+    city.querySelector('.offset').textContent = offsetLabel(offset);
+    city.querySelector('.hour').setAttribute('transform','rotate(' + (hour%12*30+minute/2) + ' 50 50)');
+    city.querySelector('.minute').setAttribute('transform','rotate(' + minute*6 + ' 50 50)');
+    city.querySelector('.second').setAttribute('transform','rotate(' + now.getSeconds()*6 + ' 50 50)');
+  });
+}
+if (!snapshot) {
+  function tick() {
+    setTimeout(() => {
+      if (!document.hidden) render();
+      tick();
+    }, 1010 - Date.now()%1000);
+  }
+  tick();
+}
+render();
+if (snapshot) {
+  requestAnimationFrame(async () => {
+    await document.fonts.ready;
+    requestAnimationFrame(() => window.SmartisanWidget?.onReady?.());
+  });
+} else {
+  window.addEventListener('storage', event => {
+    if (event.key === key && !editor.open) {
+      state = read(state);
+      render();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !editor.open) {
+      state = read(state);
+      render();
+    }
+  });
+}
+</script>
+</body>
+</html>
