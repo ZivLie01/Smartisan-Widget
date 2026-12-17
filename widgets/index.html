@@ -2,52 +2,59 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小组件收藏夹 · Smartisan Widgets</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Smartisan Widgets 安卓桌面组件。预览四款卡片，下载测试版 APK 和本地 HTML。">
+<title>Smartisan Widgets · Android 小组件收藏夹</title>
 <style>
-@font-face { font-family:OPPOSerif; src:url(../fonts/OPPO-Serif-VF-fast.woff2);font-weight:150 700;font-display:swap }
-* { box-sizing:border-box }
-body { margin:0; color:#292e36; font:420 16px/1.6 OPPOSerif,serif;
-  background:repeating-linear-gradient(90deg,#f5f6f8 0 2px,#edeff3 2px 4px) }
-header { background:linear-gradient(#fff,#fafbfd); box-shadow:0 3px 12px #29344b14 }
-header div, main { width:min(1100px,94%); margin:auto }
-header div { display:flex; align-items:center; justify-content:space-between; min-height:72px }
-h1 { margin:0; font-weight:630; font-size:23px }
-a { text-decoration:none; color:#3560ae }
-a:active { filter:brightness(.85) }
-main { padding:28px 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px }
-section { min-width:0 }
-.preview { display:block; aspect-ratio:540/332; border-radius:6% / 10%; box-shadow:0 4px 10px #1c2d4817 }
-iframe { width:100%; height:100%; border:none; display:block; pointer-events:none }
-p { color:#586273; margin:14px 4px; font-size:15px }
-nav { display:flex; gap:10px; margin:0 4px }
-nav a { flex:1; text-align:center; font-size:15px; line-height:42px; color:#3a3d42; border-radius:10px;
-  border:1px solid #cbd2da; background:linear-gradient(white,#eff2f6); box-shadow:0 2px 3px #18315014 }
-nav a:first-child { background:linear-gradient(#5284da,#3e6ec4); border-color:#3560ae; color:white;
-  box-shadow:inset 0 1px #ffffff55,0 2px 3px #3e6ec426 }
-aside { grid-column:1/-1; padding:15px 20px; border-radius:16px; background:linear-gradient(#fff,#f9fbfd);
-  border:1px solid #dfe3e8; color:#525d6d; font-size:15px }
-@media(max-width:700px) { main { grid-template-columns:minmax(0,1fr); max-width:540px } }
-</style>
-</head>
+@font-face{font-family:OPPOSerif;src:url(../fonts/OPPO-Serif-VF-fast.woff2);font-weight:150 700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#1d2129;font:420 16px/1.65 OPPOSerif,serif;background:repeating-linear-gradient(90deg,#f5f6f8 0 2px,#eeeff3 2px 4px)}
+header{background:linear-gradient(white,#f9fbfd);border-bottom:1px solid #dadee5;box-shadow:0 2px 8px #25344a0d}
+.wrap,main,footer{width:min(1080px,92%);margin:auto}
+.wrap,.brand,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.line{justify-content:space-between}
+.wrap{padding:22px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,4vw,27px);line-height:1.3}
+h2{font-size:19px}
+p,small,footer{color:#525d6d}
+small{font-size:13px}
+a{color:#3560ae;text-decoration:none;font-weight:520}
+a:hover{text-decoration:underline}
+nav a{padding:9px 17px;border:1px solid #ccd2dc;background:linear-gradient(#fff,#eff2f6);border-radius:12px;box-shadow:0 2px 3px #18315014;font-size:15px;color:#3a3d42}
+nav a:first-child{color:white;border-color:#3560ae;background:linear-gradient(#5284da,#3e6ec4)}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding:24px 0}
+aside,footer{font-size:14px;grid-column:1/-1}
+aside{background:#ffffffdc;padding:14px 18px;border:1px solid #dee3ea;border-radius:16px;color:#414b59}
+img.card{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 5px #1d273719);margin-bottom:14px}
+section p{font-size:15px;margin-top:4px}
+footer{padding:16px 0 32px;border-top:1px solid #d7dce5}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);gap:24px}.wrap,main,footer{max-width:540px}nav{width:100%}nav a{flex:auto;text-align:center;padding:9px 6px}}
+</style></head>
 <body>
-<header><div><h1>小组件收藏夹</h1><a href="../index.html">开发与天气 ›</a></div></header>
+<header><div class="wrap">
+<div class="brand"><img src="../docs/images/icon.png" width="64" height="64" alt=""><div><h1>Smartisan Widgets</h1><small>Android 8.0+　·　1.0.3 Beta 1</small></div></div>
+<nav><a href="https://github.com/ZivLie01/Smartisan-Widget/releases/download/v1.0.3-beta.1/Smartisan-Widgets-1.0.3-beta.1.apk">下载 Android 测试版</a><a href="https://github.com/ZivLie01/Smartisan-Widget/releases/download/v1.0.3-beta.1/Smartisan-Widgets-HTML.zip">四款 HTML</a></nav>
+</div></header>
 <main>
-  <section>
-    <a class="preview" href="./tasks.html" aria-label="打开随手清单">
-      <iframe src="./tasks.html?widget=1" title="随手清单预览" tabindex="-1"></iframe>
-    </a>
-    <p>勾选完成，点文字可编辑或删除。</p>
-    <nav><a href="./tasks.html">打开随手清单</a><a download href="./tasks.html">下载 HTML</a></nav>
-  </section>
-  <section>
-    <a class="preview" href="./habits.html" aria-label="打开一周打卡">
-      <iframe src="./habits.html?widget=1" title="一周打卡预览" tabindex="-1"></iframe>
-    </a>
-    <p>点习惯名改名，点圆格打卡或补记。</p>
-    <nav><a href="./habits.html">打开一周打卡</a><a download href="./habits.html">下载 HTML</a></nav>
-  </section>
-  <aside>在 Smartisan Widgets 中导入下载的 HTML，或将打开后的网页地址设为组件源。桌面上点卡片顶部进入交互页，退出时同步。网页预览和本地导入的数据分别保存。</aside>
+<aside>在手机桌面添加「Smartisan 轻拟物小组件」，到应用内点「换源」，粘贴卡片地址或导入解压后的 HTML。需要每分钟走时，请在应用内点「添加实时时钟」。<a href="https://github.com/ZivLie01/Smartisan-Widget#readme">使用指南 ›</a></aside>
+<section>
+<a href="../"><img class="card" width="1080" height="664" src="../docs/images/dashboard.png" alt="开发与天气示例"></a>
+<div class="line"><h2><a href="../">开发与天气 ›</a></h2><a download="dashboard.html" href="../index.html">下载 HTML</a></div>
+<p>看项目进度、倒计时、天气与 GitHub 动态，随时记下想法。</p></section>
+<section>
+<a href="tasks.html"><img class="card" width="1080" height="664" src="../docs/images/tasks.png" alt="随手清单示例"></a>
+<div class="line"><h2><a href="tasks.html">随手清单 ›</a></h2><a download="tasks.html" href="tasks.html">下载 HTML</a></div>
+<p>点方框完成待办，点文字编辑或删除，每页显示四条。</p></section>
+<section>
+<a href="habits.html"><img class="card" width="1080" height="664" src="../docs/images/habits.png" alt="一周打卡示例"></a>
+<div class="line"><h2><a href="habits.html">一周打卡 ›</a></h2><a download="habits.html" href="habits.html">下载 HTML</a></div>
+<p>自定义三项习惯，按周翻看记录，点日期范围回到本周。</p></section>
+<section>
+<a href="world-clock.html"><img class="card" width="1080" height="664" src="../docs/images/world-clock.png" alt="世界时钟示例"></a>
+<div class="line"><h2><a href="world-clock.html">世界时钟 ›</a></h2><a download="world-clock.html" href="world-clock.html">下载 HTML</a></div>
+<p>从 25 座城市里选三座，对照当地时间和时差。此处为网页快照版。</p></section>
 </main>
-</body>
-</html>
+<footer>图片为示例数据。点卡片进入在线交互页，开发与天气会请求外部数据。单独下载的网页依赖系统字体，顶部整包内嵌字体子集。<br>
+<a href="https://github.com/ZivLie01/Smartisan-Widget/releases/tag/v1.0.3-beta.1">版本说明</a>　·　<a href="https://github.com/ZivLie01/Smartisan-Widget/blob/main/docs/PRIVACY.md">隐私说明</a>　·　<a href="https://github.com/ZivLie01/Smartisan-Widget/issues/new/choose">反馈问题</a>　·　独立开发的非官方 Android 项目</footer>
+</body></html>

@@ -1,0 +1,18 @@
+name: 功能建议
+description: 提出新卡片或体验改进
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你在什么场景遇到了什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 期望的桌面信息与操作方式
+      description: 可以附草图、尺寸与点击路径。
+    validations:
+      required: true

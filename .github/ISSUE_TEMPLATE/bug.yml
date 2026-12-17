@@ -1,0 +1,26 @@
+name: 故障反馈
+description: 报告安装、显示、刷新或交互问题。安全漏洞请使用私密报告。
+title: "[故障] "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: 应用版本、机型、Android 版本与桌面
+      placeholder: "1.0.3 Beta 1，Pixel，Android 17，Pixel Launcher"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 组件、来源和复现步骤
+      description: 说明在线、本地 HTML 或原生时钟，以及桌面尺寸与操作顺序。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际表现
+      description: 可附脱敏截图。请遮住位置、个人内容和账号信息。
+    validations:
+      required: true

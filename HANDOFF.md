@@ -11,8 +11,8 @@
 ### 已完成模块
 1. **Web 小组件（`index.html`）**：
    - Smartisan OS 7.0–8.0 陶瓷白轻拟物仪表盘卡片（540×250 至 540×332 自适应）；
-   - 自托管 OPPO Serif 双层可变字体，MiSans 后备。
-   - 天气可固定城市，也可自动定位（设备定位 → IP 估算 → Open-Meteo）、`ZivLie01` GitHub 公开动态、电量读取、`localStorage` 状态/进度/倒计时/速记持久化；
+   - 自托管 OPPO Serif 双层可变字体。
+   - 天气可固定城市，也可自动定位（设备定位 → IP 估算 → Open-Meteo）、`ZivLie01` GitHub 公开动态、`localStorage` 状态/进度/倒计时/速记持久化；
    - 支持 `?widget=1` 透明双向自适应模式与 `window.SmartisanWidget?.onReady()` 原生就绪回调。
 2. **Android 外壳 App（`android/`）**：
    - `SmartisanWidgetsApp`：启动前启用 `WebView.enableSlowWholeDocumentDraw()`；
@@ -103,10 +103,15 @@ window.SmartisanWidget?.openWeather?.();     // 跳转用户自定义的天气�
 
 ## 七、2026-12-17 组件扩展
 
-- 已发布 3c17e18，`widgets/index.html` 提供清单和打卡。改版首页与世界时钟仅供本地验收。可直接导入 `widgets/tasks.html`、`widgets/habits.html`、`widgets/world-clock.html`，每个文件内嵌样式和脚本，离线使用系统字体。新组件的 localStorage 键按组件名和 URL 路径区分，快照参数不影响读取。同一在线 URL 的多个实例共享数据。
+- v1.0.3-beta.1 将四款网页统一列入 `widgets/index.html`。可直接导入 `widgets/tasks.html`、`widgets/habits.html`、`widgets/world-clock.html`，每个文件内嵌样式和脚本，离线使用系统字体。新组件的 localStorage 键按组件名和 URL 路径区分，快照参数不影响读取。同一在线 URL 的多个实例共享数据。
 - 主卡保留原存储键，增加 weatherPlace。设置中搜城市、选地区后保存，点“自动”再保存可恢复定位。移除天气更新时间。点 GitHub 区可同时刷新天气，回前台重取天气。天气区只显示城市、温度和天气图标，IP 估算与缓存提示在激活胶囊旁显示。
 - 锤子天气 v0.6.6 的公开清单和客户端中未发现读取所选城市的跨应用接口。小组件继续使用 Open-Meteo，不能保证与锤子天气的数值一致。
 - Chromium 已检查宽窄视口、透明快照与就绪回调、保存重载、跨年与夏令时、断网缓存、城市切换竞态和状态胶囊。仍需 Android 真机验收桌面尺寸、热区与定位授权。
 - 世界时钟参考基于坚果 R2 时钟 7.1.1 的 [SmartisanClock-Revived](https://github.com/Mangi-11/SmartisanClock-Revived) 城市列表，自绘日夜表盘，按城市显示当地时间和相对本地时差。
 
-- 本地四张卡片统一使用 OPPO Serif，含胶囊、编号和表单控件。独立导入包内嵌字库子集。仓库中的 HTML 直接导入时无法访问相对路径字体，仍依赖系统字体。此次调整未发布。
+- 本地四张卡片统一使用 OPPO Serif，含胶囊、编号和表单控件。独立导入包内嵌字库子集。仓库中的 HTML 直接导入时无法访问相对路径字体，仍依赖系统字体。发布包使用 dashboard.html 匹配原生热区识别。
+
+## 八、Android 1.0.3 Beta 1
+
+- 原生基线 9b7fb8a，版本 1.0.3（4）。测试证书签署 Release APK，未上传密钥。正式分发前确定正式签名与迁移方案。
+- 发布物、搭建与验证范围见 README.md、CHANGELOG.md 和 docs/TESTING.md。仓库首页使用 docs/images 实际截图，Pages 默认源保留在根路径。
